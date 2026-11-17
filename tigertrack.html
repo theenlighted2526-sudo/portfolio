@@ -1,0 +1,949 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tiger Track — Case Study — Tanmay Padekar</title>
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png">
+<meta name="description" content="Tiger Track: a mobile app that helps RIT students track on-campus spending, manage budgets and get low-balance alerts. Case study by Tanmay Padekar.">
+<script>
+  (function(){
+    try {
+      const saved = localStorage.getItem('theme');
+      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const theme = saved || (prefersDark ? 'dark' : 'light');
+      if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
+    } catch (e) {}
+  })();
+</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#15140F; --paper:#F5F4F0; --signal:#FF5A1F; --moss:#4A6FA5; --stone:#8C8473;
+    --line: rgba(21,20,15,0.14);
+    --display: 'Space Grotesk', sans-serif; --body: 'Inter', sans-serif; --mono: 'JetBrains Mono', monospace;
+    --body-text: #43412F; --shadow-soft: rgba(21,20,15,0.03);
+    color-scheme: light;
+  }
+  [data-theme="dark"]{
+    --ink:#E0E0E0; --paper:#161616; --signal:#FF7A47; --moss:#7AA2D4; --stone:#9A9A9A;
+    --line: rgba(224,224,224,0.14); --body-text: #B0B0B0; --shadow-soft: rgba(224,224,224,0.04);
+    color-scheme: dark;
+  }
+  [data-theme="dark"] footer{ background:#1B1B1B; color:#E0E0E0; }
+
+  *{box-sizing:border-box; margin:0; padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--paper); color:var(--ink); font-family:var(--body);
+    font-weight:200; letter-spacing:-0.015em; line-height:1.5;
+    -webkit-font-smoothing:antialiased;
+    transition: background-color .35s ease, color .35s ease;
+  }
+  ::selection{ background:var(--signal); color:var(--paper); }
+  a{ color:inherit; text-decoration:none; }
+  :focus-visible{ outline: 2px solid var(--signal); outline-offset: 3px; }
+  .wrap{ max-width: 1320px; margin:0 auto; padding:0 32px; }
+
+  /* ---------- NAV ---------- */
+  nav{
+    position: sticky; top: 0; z-index: 50;
+    background: color-mix(in srgb, var(--paper) 86%, transparent);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  nav .wrap{ display:flex; align-items:center; justify-content:space-between; height:64px; }
+  .nav-mark{ font-family:var(--mono); font-weight:600; font-size:14px; letter-spacing:0.04em; display:flex; align-items:center; gap:8px; }
+  .nav-mark .dot{ width:7px; height:7px; border-radius:50%; background:#3DDC84; box-shadow:0 0 6px 1px rgba(61,220,132,0.7), 0 0 2px rgba(61,220,132,0.9); animation: pulse 2.4s ease-in-out infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0;} }
+  .nav-right{ display:flex; align-items:center; gap:24px; }
+  .nav-links{ display:flex; gap:22px; font-family:var(--mono); font-size:11px; letter-spacing:0.07em; }
+  .nav-links a{ position:relative; padding-bottom:4px; color:var(--stone); transition: color .2s ease; }
+  .nav-links a:hover, .nav-links a.active{ color:var(--ink); }
+  .nav-links a::after{ content:''; position:absolute; left:0; bottom:-1px; width:0; height:1px; background:var(--signal); transition: width .25s ease; }
+  .nav-links a:hover::after{ width:100%; }
+  .theme-toggle{ display:flex; align-items:center; justify-content:center; width:44px; height:44px; border-radius:50%; border:1px solid var(--line); background:transparent; color:var(--ink); cursor:pointer; flex-shrink:0; transition: border-color .2s ease, color .2s ease, transform .15s ease; }
+  .theme-toggle:hover{ border-color:var(--signal); color:var(--signal); }
+  .theme-toggle:active{ transform: scale(0.92); }
+  .theme-toggle .icon-moon{ display:none; }
+  [data-theme="dark"] .theme-toggle .icon-sun{ display:none; }
+  [data-theme="dark"] .theme-toggle .icon-moon{ display:flex; }
+  @media (max-width: 720px){ .nav-links{ display:none; } }
+
+  /* ---------- LAYOUT: TOC panel + case content ---------- */
+  .stage{
+    display:grid;
+    grid-template-columns: 260px 1fr;
+    gap: 0;
+  }
+  @media (max-width: 980px){ .stage{ grid-template-columns: 1fr; } }
+
+  .toc-panel{
+    border-right: 1px solid var(--line);
+    padding: 40px 24px;
+    position: sticky;
+    top: 64px;
+    align-self: start;
+    height: calc(100vh - 64px);
+    overflow-y: auto;
+  }
+  @media (max-width: 980px){
+    .toc-panel{ position: static; height: auto; border-right:none; border-bottom:1px solid var(--line); }
+  }
+  .toc-back{
+    display: inline-flex; align-items:center; gap:8px;
+    font-family: var(--mono); font-size: 11px; letter-spacing:0.04em; color: var(--stone);
+    margin-bottom: 28px; transition: color .2s ease;
+  }
+  .toc-back:hover{ color: var(--signal); }
+  .toc-eyebrow{ font-family: var(--mono); font-size: 11px; letter-spacing:0.08em; text-transform:uppercase; color: var(--stone); margin-bottom: 18px; }
+  .toc-list{ list-style:none; }
+  .toc-list li{ margin-bottom: 2px; }
+  .toc-link{
+    display:flex; align-items:center; gap:8px; padding: 9px 10px; border-radius:6px; font-family:var(--mono); font-size:12.5px;
+    color: var(--stone); transition: color .2s ease, background .2s ease, padding-left .2s ease;
+  }
+  .toc-link:hover{ color: var(--ink); background: var(--shadow-soft); padding-left: 15px; }
+  .toc-link.is-active{ color: var(--signal); }
+  .toc-link::before{
+    content: '→';
+    opacity: 0;
+    transform: translateX(-6px);
+    transition: opacity .2s ease, transform .2s ease;
+    flex-shrink: 0;
+  }
+  .toc-link.is-active::before{
+    opacity: 1;
+    transform: translateX(0);
+  }
+
+  /* ---------- CASE HEADER ---------- */
+  .case-head{ padding: 48px 56px 40px; border-bottom: 1px solid var(--line); }
+  @media (max-width: 720px){ .case-head{ padding: 32px 24px; } }
+  .case-eyebrow{ font-family: var(--mono); font-size: 12px; letter-spacing:0.08em; color: var(--signal); margin-bottom: 20px; }
+  .case-head h1{
+    font-family: var(--display); font-weight: 700; letter-spacing:-0.01em;
+    font-size: clamp(26px, 4vw, 44px); line-height: 1.2; max-width: none;
+  }
+  .case-meta{ display:flex; flex-wrap:wrap; gap: 32px; margin-top: 32px; }
+  .case-meta div .k{ font-family: var(--mono); font-size:10px; letter-spacing:0.08em; text-transform:uppercase; color: var(--stone); margin-bottom: 6px; }
+  .case-meta div .v{ font-size: 14.5px; color: var(--body-text); }
+
+  /* ---------- READING PROGRESS BAR ---------- */
+  .progress-bar{
+    position: fixed; top: 0; left: 0; height: 2px; width: 0%;
+    background: var(--signal); z-index: 60; transition: width 0.1s linear;
+  }
+
+  .case-hero-img{ margin: 40px 56px 0; border-radius: 8px; overflow:hidden; border:1px solid var(--line); }
+  @media (max-width: 720px){ .case-hero-img{ margin: 32px 24px 0; } }
+  .case-hero-img img{ width:100%; display:block; }
+
+  /* ---------- SECTIONS ---------- */
+  .case-section{
+    padding: 64px 56px; border-bottom: 1px solid var(--line); scroll-margin-top: 80px;
+    opacity: 0; transform: translateY(24px);
+    transition: opacity 0.6s cubic-bezier(.16,.84,.44,1), transform 0.6s cubic-bezier(.16,.84,.44,1);
+  }
+  .case-section.is-revealed{ opacity: 1; transform: translateY(0); }
+  @media (prefers-reduced-motion: reduce){ .case-section{ opacity:1; transform:none; transition:none; } }
+  @media (max-width: 720px){ .case-section{ padding: 48px 24px; } }
+  .case-section:last-of-type{ border-bottom: none; }
+  .case-section-label{
+    font-family: var(--mono); font-size:11px; letter-spacing:0.08em; text-transform:uppercase;
+    color: var(--signal); margin-bottom: 20px; display:flex; align-items:center; gap:10px;
+    counter-increment: section-counter;
+  }
+  .case-section-label::before{
+    content: counter(section-counter, decimal-leading-zero) ' —';
+    color: var(--stone); font-weight: 600; letter-spacing: 0.04em;
+    width: auto; height: auto; background: none;
+  }
+  main{ counter-reset: section-counter; }
+  .case-section h2{
+    font-family: var(--display); font-weight:600; font-size: clamp(21px, 2.8vw, 30px);
+    letter-spacing:-0.01em; margin-bottom: 20px; max-width: 780px;
+  }
+  .case-section p{ font-size: 16px; line-height: 1.75; color: var(--body-text); max-width: 720px; margin-bottom: 18px; }
+  .case-section p:last-child{ margin-bottom: 0; }
+
+  .stat-row{ display:grid; grid-template-columns: repeat(3, 1fr); gap:20px; margin-top: 28px; }
+  @media (max-width: 720px){ .stat-row{ grid-template-columns: 1fr; } }
+  .stat-row > div{ border:1px solid var(--line); border-radius:10px; padding:24px 22px; transition: border-color .25s ease, transform .25s ease; }
+  .stat-row > div:hover{ border-color: var(--signal); transform: translateY(-3px); }
+  .stat-row .num{ font-family:var(--mono); font-size: clamp(28px,3.4vw,38px); font-weight:700; color:var(--signal); line-height:1; }
+  .stat-row .lbl{ font-size:13.5px; color:var(--stone); margin-top:10px; max-width: 220px; line-height:1.5; }
+
+  .case-cols3{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 24px; margin-top: 28px; }
+  @media (max-width: 860px){ .case-cols3{ grid-template-columns: 1fr; } }
+  .case-cols2{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 24px; align-items: start; }
+  @media (max-width: 860px){ .case-cols2{ grid-template-columns: 1fr; } }
+  .plain-shot{ margin-top: 24px; }
+  .plain-shot img{ width: 100%; height: auto; display: block; }
+  .case-col-card{ border:1px solid var(--line); border-radius:8px; padding:22px; }
+  .case-col-card .h{ font-family:var(--display); font-weight:600; font-size:16px; margin-bottom:10px; }
+  .case-col-card p{ font-size:14px; margin-bottom:8px; }
+  .case-col-card .tag-yes{ color: var(--moss); font-family:var(--mono); font-size:11px; letter-spacing:0.04em; }
+  .case-col-card .tag-no{ color: var(--stone); font-family:var(--mono); font-size:11px; letter-spacing:0.04em; }
+  .case-col-card.is-chosen{ border-color: var(--signal); background: color-mix(in srgb, var(--signal) 5%, var(--paper)); }
+
+  .case-list{ list-style:none; margin-top: 8px; }
+  .case-list li{ position:relative; padding-left:24px; font-size:15.5px; line-height:1.7; color:var(--body-text); margin-bottom:10px; max-width:700px; }
+  .case-list li:last-child{ margin-bottom:0; }
+  .case-list li::before{ content:'—'; position:absolute; left:0; color:var(--signal); }
+
+  .flow-card{ border:1px solid var(--line); border-radius:8px; padding:24px; margin-top:20px; }
+  .flow-card .flow-num{ font-family:var(--mono); font-size:11px; color:var(--signal); letter-spacing:0.06em; margin-bottom:10px; }
+  .flow-card h3{ font-family:var(--display); font-weight:600; font-size:18px; margin-bottom:12px; }
+  .flow-card .flow-k{ font-family:var(--mono); font-size:11px; color:var(--stone); text-transform:uppercase; letter-spacing:0.04em; margin-top:12px; margin-bottom:4px; }
+  .flow-card p{ font-size:14.5px; margin-bottom:0; }
+
+  .case-quote{
+    border-left: 2px solid var(--signal); padding: 4px 0 4px 24px; margin: 28px 0;
+    font-family: var(--display); font-style: italic; font-size: 18px; line-height: 1.6; color: var(--ink); max-width: 620px;
+  }
+
+  .case-video{
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-top: 24px;
+  }
+  .case-video video{ width: 100%; display: block; background: var(--ink); }
+  .case-video-cap{ padding: 14px 18px; font-family:var(--mono); font-size:12px; color:var(--stone); border-top:1px solid var(--line); }
+
+  .state-compare{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 24px;
+    align-items: start;
+  }
+  .state-compare figure{ margin: 0; min-width: 0; }
+  .state-compare img{ width: 100%; height: auto; display: block; }
+  .state-compare figcaption{
+    margin-top: 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.02em;
+    color: var(--stone);
+  }
+  @media (max-width: 480px){
+    .state-compare{ gap: 12px; }
+    .state-compare figcaption{ font-size: 10px; }
+  }
+
+  .case-screens{ display:grid; grid-template-columns: 1fr; gap: 24px; margin-top: 28px; }
+
+  .dashboard-feature-layout{
+    display: grid;
+    grid-template-columns: minmax(0, 580px) minmax(0, 340px);
+    gap: 40px;
+    align-items: start;
+    margin-top: 28px;
+  }
+  .dashboard-feature-layout .case-screen{ margin: 0; border: none; border-radius: 0; background: none; }
+
+  .dashboard-features-stack{
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .dashboard-features-stack .case-col-card{ width: 100%; }
+  .dashboard-features-stack .case-col-card-text{ min-width: 0; }
+  .feature-detail-shot{
+    margin-top: 14px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+  }
+  .feature-detail-shot img{ width: 100%; display: block; }
+  @media (max-width: 860px){
+    .dashboard-feature-layout{ grid-template-columns: 1fr; gap: 24px; }
+  }
+  .case-screen{ border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .case-screen img{ width:100%; display:block; }
+
+  .visual-media-row{
+    display: flex;
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin-top: 24px;
+  }
+  .visual-media-col{ min-width: 0; }
+  img.visual-img-plain{
+    height: 400px;
+    width: auto;
+    max-width: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  @media (max-width: 720px){
+    img.visual-img-plain{ height: 220px; }
+  }
+  @media (max-width: 480px){
+    img.visual-img-plain{ height: 160px; }
+  }
+
+  .placeholder-note{
+    margin-top: 28px; padding: 16px 18px; border: 1px dashed var(--line); border-radius: 6px;
+    font-family: var(--mono); font-size: 12px; color: var(--stone); line-height: 1.6; max-width: 700px;
+  }
+  .placeholder-note strong{ color: var(--ink); }
+
+  /* ---------- Image placeholders (marks where reference-site images go) ---------- */
+  .img-ph-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 20px; margin-top: 24px; }
+  .img-ph-grid.cols-2{ grid-template-columns: repeat(2, 1fr); }
+  .img-ph-grid.cols-1{ grid-template-columns: 1fr; }
+  @media (max-width: 860px){ .img-ph-grid{ grid-template-columns: 1fr; } }
+  .img-ph{
+    aspect-ratio: 4 / 3;
+    border: 1px dashed var(--line);
+    border-radius: 8px;
+    background: repeating-linear-gradient(45deg, transparent, transparent 8px, var(--line) 8px, var(--line) 9px);
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    padding: 16px; text-align: center;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+  }
+  .img-ph:hover{ border-color: var(--stone); transform: translateY(-3px); }
+  .img-ph svg{ color: var(--stone); opacity: 0.7; }
+  .img-ph span{
+    font-family: var(--mono); font-size: 11px; color: var(--stone); letter-spacing: 0.02em;
+    background: var(--paper); padding: 3px 9px; border-radius: 4px; line-height:1.5;
+  }
+  .img-ph.is-video{ aspect-ratio: 16/9; }
+
+  .img-real{
+    aspect-ratio: 4/3;
+    background: #E7E5E0;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    cursor: pointer;
+    transition: border-color 0.25s ease, transform 0.25s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  [data-theme="dark"] .img-real{ background: #2A2A2A; }
+  .img-real:hover{ border-color: var(--stone); transform: translateY(-3px); }
+  .img-real img{ width:100%; height:100%; object-fit:contain; display:block; }
+  .img-real-cap{ margin-top:8px; font-family:var(--mono); font-size:11px; color:var(--stone); text-align:center; }
+
+  .next-project{ padding: 56px 56px 0; }
+  @media (max-width: 720px){ .next-project{ padding: 40px 24px 0; } }
+  .next-project .k{ font-family:var(--mono); font-size:11px; letter-spacing:0.08em; color:var(--stone); text-transform:uppercase; margin-bottom:12px; }
+  .next-project a.card{
+    display:block; padding: 24px 28px; border:1px solid var(--line); border-radius:8px;
+    transition: border-color .2s ease, transform .2s ease; margin-bottom: 56px;
+  }
+  .next-project a.card:hover{ border-color: var(--signal); transform: translateX(4px); }
+
+  /* ---------- FOOTER ---------- */
+  footer{ background: var(--ink); color: var(--paper); padding: 90px 56px 40px; }
+  @media (max-width: 720px){ footer{ padding: 64px 24px 32px; } }
+  .footer-head{ font-family:var(--display); font-size: clamp(30px, 5vw, 60px); line-height:1.1; max-width: 14ch; }
+  .footer-head .accent{ color:var(--signal); }
+  .footer-bottom{ margin-top: 40px; display:flex; justify-content:space-between; font-family:var(--mono); font-size:11px; color: rgba(247,243,236,0.4); flex-wrap:wrap; gap:8px; }
+  .footer-back{
+    display:inline-block; margin-top:24px; font-family:var(--mono); font-size:12px;
+    color: rgba(247,243,236,0.85); border-bottom:1px solid rgba(247,243,236,0.3); padding-bottom:2px;
+    transition: color .2s ease, border-color .2s ease;
+  }
+  .footer-back:hover{ color: var(--signal); border-color: var(--signal); }
+
+  /* ---------- BACKDROP: film grain ---------- */
+  #backdrop{
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: var(--grain-opacity);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+  :root{ --grain-opacity: .11; }
+  [data-theme="dark"]{ --grain-opacity: .6; }
+
+  /* ---------- Case study components ---------- */
+  .case-actions{ display:flex; flex-wrap:wrap; gap:12px; margin-top:28px; }
+  .case-actions a{
+    font-family: var(--mono); font-size: 12px; letter-spacing: .06em;
+    padding: 12px 18px; border: 1px solid var(--ink); text-decoration: none; color: var(--ink);
+    transition: background .2s, color .2s;
+  }
+  .case-actions a.fill{ background: var(--ink); color: var(--paper); }
+  .case-actions a:hover{ background: var(--signal); border-color: var(--signal); color: #fff; }
+  .case-cols2{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 28px; }
+  @media (max-width: 860px){ .case-cols2{ grid-template-columns: 1fr; } }
+  .phone-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 28px 20px; margin-top: 28px; }
+  @media (max-width: 860px){ .phone-grid{ grid-template-columns: repeat(2, 1fr); } }
+  .phone-grid figure{ margin:0; }
+  .phone-grid img{
+    width:100%; height:auto; display:block; aspect-ratio: 640 / 1387;
+    border-radius: 22px; border: 1px solid var(--line); background: #050506;
+  }
+  .phone-grid figcaption{ font-family: var(--mono); font-size: 11px; color: var(--stone); margin-top: 10px; line-height: 1.5; }
+  .phone-grid figcaption b{ color: var(--ink); font-weight: 500; }
+  .built-list{ margin: 20px 0 0; padding-left: 20px; }
+  .built-list li{ margin-bottom: 10px; color: var(--body-text); line-height: 1.6; }
+  /* ---------- Case study v2 ---------- */
+  .stage > main{ min-width: 0; } /* let wide diagrams scroll inside their box instead of widening the page */
+  .tldr{ display:grid; grid-template-columns: repeat(4, 1fr); gap: 1px; margin-top: 28px; background: var(--line); border:1px solid var(--line); border-radius: 8px; overflow:hidden; }
+  @media (max-width: 960px){ .tldr{ grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px){ .tldr{ grid-template-columns: 1fr; } }
+  .tldr > div{ background: var(--paper); padding: 20px; }
+  .tldr .k{ font-family: var(--mono); font-size: 11px; letter-spacing:.08em; text-transform: uppercase; color: var(--signal); margin-bottom: 10px; }
+  .tldr p{ margin: 0; font-size: 15px; line-height: 1.55; color: var(--body-text); }
+  .hmw{ margin-top: 28px; padding: 24px 28px; border-left: 3px solid var(--signal); background: color-mix(in srgb, var(--signal) 7%, transparent); font-family: var(--display); font-size: clamp(19px, 2vw, 24px); line-height: 1.35; font-weight: 500; color: var(--ink); }
+  .hmw small{ display:block; font-family: var(--mono); font-size: 11px; letter-spacing:.08em; text-transform: uppercase; color: var(--stone); margin-bottom: 8px; font-weight: 400; }
+  .assume{ margin: 20px 0 0; padding: 0; list-style: none; display:grid; gap: 10px; }
+  .assume li{ padding: 14px 16px; border: 1px dashed var(--line); border-radius: 8px; color: var(--body-text); line-height: 1.55; }
+  .assume li b{ color: var(--ink); font-weight: 600; }
+  .table-wrap{ overflow-x: auto; margin-top: 24px; border: 1px solid var(--line); border-radius: 8px; }
+  .compare{ width: 100%; min-width: 640px; border-collapse: collapse; font-size: 14px; }
+  .compare th, .compare td{ padding: 14px 16px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: top; line-height: 1.45; }
+  .compare thead th{ font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--stone); font-weight: 500; }
+  .compare tbody th{ font-weight: 600; color: var(--ink); width: 26%; }
+  .compare td{ color: var(--body-text); }
+  .compare tr:last-child th, .compare tr:last-child td{ border-bottom: 0; }
+  .compare .us{ background: color-mix(in srgb, var(--signal) 8%, transparent); color: var(--ink); }
+  .compare thead .us{ color: var(--signal); }
+  .yes::before{ content:'●  '; color: var(--signal); }
+  .no::before{ content:'○  '; color: var(--stone); }
+  .principles{ counter-reset: pr; display:grid; grid-template-columns: repeat(2, 1fr); gap: 24px; margin-top: 28px; }
+  @media (max-width: 860px){ .principles{ grid-template-columns: 1fr; } }
+  .principles > div{ border-top: 1px solid var(--ink); padding-top: 16px; }
+  .principles .h{ font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--ink); margin-bottom: 8px; }
+  .principles .h::before{ counter-increment: pr; content: counter(pr, decimal-leading-zero) "  "; font-family: var(--mono); font-size: 12px; color: var(--signal); font-weight: 500; }
+  .principles p{ margin: 0; color: var(--body-text); line-height: 1.6; }
+  .diagram{ margin-top: 28px; border: 1px solid var(--line); border-radius: 8px; padding: 24px; overflow-x: auto; }
+  .diagram svg{ display:block; width: 100%; min-width: 720px; height: auto; }
+  .diagram figcaption{ font-family: var(--mono); font-size: 11px; color: var(--stone); margin-top: 14px; }
+  .dg .box{ fill: var(--paper); stroke: var(--ink); stroke-width: 1.2; }
+  .dg .box.hot{ stroke: var(--signal); stroke-width: 1.6; }
+  .dg .lane{ fill: none; stroke: var(--line); stroke-dasharray: 4 4; }
+  .dg .arrow{ fill: none; stroke: var(--ink); stroke-width: 1.2; marker-end: url(#ah); }
+  .dg .arrow.loop{ stroke: var(--signal); stroke-dasharray: 5 4; marker-end: url(#ahs); }
+  .dg .t1{ fill: var(--ink); font-family: var(--display); font-size: 15px; font-weight: 600; }
+  .dg .t2{ fill: var(--body-text); font-family: var(--body); font-size: 12px; }
+  .dg .t3{ fill: var(--stone); font-family: var(--mono); font-size: 10.5px; letter-spacing: .08em; text-transform: uppercase; }
+  .dg .t4{ fill: var(--signal); font-family: var(--mono); font-size: 11px; }
+  .dg .ahf{ fill: var(--ink); } .dg .ahs{ fill: var(--signal); }
+  .decision{ display:grid; grid-template-columns: 220px 1fr; gap: 28px; padding: 28px 0; border-top: 1px solid var(--line); }
+  .decision:first-of-type{ margin-top: 12px; }
+  @media (max-width: 860px){ .decision{ grid-template-columns: 1fr; gap: 12px; } }
+  .decision .q{ font-family: var(--display); font-weight: 600; font-size: 18px; line-height: 1.35; color: var(--ink); }
+  .decision .q small{ display:block; font-family: var(--mono); font-size: 11px; letter-spacing:.08em; color: var(--signal); margin-bottom: 8px; font-weight: 500; }
+  .decision dl{ margin: 0; display:grid; gap: 14px; }
+  .decision dt{ font-family: var(--mono); font-size: 11px; letter-spacing:.08em; text-transform: uppercase; color: var(--stone); }
+  .decision dd{ margin: 4px 0 0; color: var(--body-text); line-height: 1.6; }
+  .decision dd b{ color: var(--ink); font-weight: 600; }
+  .annotated{ display:grid; grid-template-columns: minmax(0, 340px) 1fr; gap: 40px; margin-top: 28px; align-items: start; }
+  @media (max-width: 860px){ .annotated{ grid-template-columns: 1fr; } .annotated .shot{ max-width: 340px; } }
+  .annotated .shot{ position: relative; }
+  .annotated .shot img{ width:100%; height:auto; display:block; border-radius: 26px; border: 1px solid var(--line); background:#050506; }
+  .pin{ position:absolute; transform: translate(-50%, -50%); width: 26px; height: 26px; border-radius: 50%; background: var(--signal); color: #fff; font-family: var(--mono); font-size: 12px; font-weight: 600; display:flex; align-items:center; justify-content:center; box-shadow: 0 0 0 3px rgba(0,0,0,.35); }
+  .notes{ margin: 0; padding: 0; list-style: none; counter-reset: nt; display:grid; gap: 18px; }
+  .notes li{ counter-increment: nt; display:grid; grid-template-columns: 30px 1fr; gap: 12px; }
+  .notes li::before{ content: counter(nt); width: 26px; height: 26px; border-radius: 50%; background: var(--signal); color:#fff; font-family: var(--mono); font-size: 12px; font-weight: 600; display:flex; align-items:center; justify-content:center; }
+  .notes b{ display:block; color: var(--ink); font-weight: 600; margin-bottom: 4px; }
+  .notes span{ color: var(--body-text); line-height: 1.55; }
+  .details{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 24px; }
+  @media (max-width: 860px){ .details{ grid-template-columns: 1fr; } }
+  .details > div{ border: 1px solid var(--line); border-radius: 8px; padding: 18px; }
+  .details .k{ font-family: var(--mono); font-size: 11px; letter-spacing:.06em; color: var(--signal); margin-bottom: 6px; text-transform: uppercase; }
+  .details .h{ font-weight: 600; color: var(--ink); margin-bottom: 6px; }
+  .details p{ margin: 0; font-size: 14px; color: var(--body-text); line-height: 1.55; }
+  .gallery-note{ font-size: 14px; color: var(--stone); margin-top: 12px; }
+  /* ---------- Tiger Track page ---------- */
+  .split{ display:grid; grid-template-columns: minmax(0, 1fr) minmax(0, 420px); gap: 40px; align-items: center; margin-top: 8px; }
+  @media (max-width: 960px){ .split{ grid-template-columns: 1fr; gap: 24px; } }
+  .split .case-list li{ max-width: none; }
+  .photo{ margin: 0; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); }
+  .photo img{ width: 100%; height: auto; display: block; }
+  .shot{ margin: 28px 0 0; }
+  .shot .frame{ border: 1px solid var(--line); border-radius: 8px; overflow: hidden; background: #fff; }
+  .shot .frame.scroll{ overflow-x: auto; }
+  .shot .frame.scroll img{ min-width: 760px; }
+  .shot img{ width: 100%; height: auto; display: block; }
+  .shot figcaption{ font-family: var(--mono); font-size: 11px; color: var(--stone); margin-top: 12px; line-height: 1.6; }
+  .sub-h{ font-family: var(--display); font-weight: 600; font-size: 18px; color: var(--ink); margin: 40px 0 6px; }
+  .sub-h:first-of-type{ margin-top: 28px; }
+  .persona-grid{ display:grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 20px; }
+  @media (max-width: 860px){ .persona-grid{ grid-template-columns: 1fr; } }
+  .persona-grid figure{ margin: 0; }
+  .persona-grid a{ display:block; border-radius: 8px; transition: transform .25s ease; }
+  .persona-grid a:hover{ transform: translateY(-3px); }
+  .persona-grid img{ width: 100%; height: auto; display: block; border-radius: 8px; border: 1px solid var(--line); }
+  .persona-grid figcaption{ font-family: var(--mono); font-size: 11px; color: var(--stone); margin-top: 8px; }
+  .journeys{ display:grid; gap: 28px; margin-top: 20px; }
+  .journeys figure{ margin: 0; min-width: 0; }
+  .journeys .frame{ border: 1px solid var(--line); border-radius: 8px; overflow-x: auto; background: #fff; }
+  .journeys img{ width: 100%; min-width: 640px; height: auto; display: block; }
+  .journeys figcaption{ display:flex; gap: 10px; align-items: baseline; margin-top: 10px; font-size: 14px; color: var(--body-text); }
+  .journeys figcaption b{ font-family: var(--mono); font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--signal); font-weight: 500; white-space: nowrap; }
+  .methods{ min-width: 760px; }
+  .methods tbody th{ width: 22%; }
+  .methods tbody th small{ display:block; font-family: var(--mono); font-size: 11px; color: var(--signal); font-weight: 500; margin-bottom: 4px; }
+  .methods ul{ margin: 0; padding-left: 16px; }
+  .methods li{ margin-bottom: 4px; }
+  .participants{ min-width: 880px; }
+  .participants tbody th{ width: auto; white-space: nowrap; }
+  .participants td.num{ font-family: var(--mono); font-size: 13px; color: var(--ink); white-space: nowrap; }
+  .insight-board{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 16px; margin-top: 28px; }
+  @media (max-width: 860px){ .insight-board{ grid-template-columns: 1fr; } }
+  .insight-board > div{ border: 1px solid var(--line); border-radius: 8px; padding: 20px; }
+  .insight-board > div.wide{ grid-column: 1 / -1; border-color: var(--signal); background: color-mix(in srgb, var(--signal) 5%, transparent); }
+  .insight-board .k{ font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--signal); margin-bottom: 8px; }
+  .insight-board p{ margin: 0; font-size: 15px; line-height: 1.6; color: var(--body-text); max-width: none; }
+  .insight-board ul{ margin: 0; padding-left: 18px; color: var(--body-text); font-size: 15px; line-height: 1.6; }
+  .consider{ display:grid; grid-template-columns: repeat(2, 1fr); gap: 20px; margin-top: 28px; }
+  @media (max-width: 860px){ .consider{ grid-template-columns: 1fr; } }
+  .consider > div{ border: 1px solid var(--line); border-radius: 8px; padding: 22px; }
+  .consider > div.wide{ grid-column: 1 / -1; }
+  .consider .k{ font-family: var(--mono); font-size: 11px; letter-spacing: .08em; color: var(--signal); margin-bottom: 6px; text-transform: uppercase; }
+  .consider .h{ font-family: var(--display); font-weight: 600; font-size: 17px; color: var(--ink); margin-bottom: 12px; }
+  .consider ul{ margin: 0; padding-left: 18px; }
+  .consider li{ font-size: 14.5px; line-height: 1.6; color: var(--body-text); margin-bottom: 6px; }
+  .consider li:last-child{ margin-bottom: 0; }
+  .screen-group{ margin-top: 40px; }
+  .screen-group:first-of-type{ margin-top: 28px; }
+  .screen-group > .k{ font-family: var(--mono); font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--stone); padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+  .screen-group > p{ margin: 14px 0 0; font-size: 15px; }
+  .screens{ display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 24px; margin-top: 20px; align-items: start; }
+  @media (max-width: 640px){ .screens{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 14px; } }
+  .screens figure{ margin: 0; max-width: 260px; }
+  .screens img{ width: 100%; height: auto; display: block; border-radius: 18px; border: 1px solid var(--line); background: #fff; }
+  .screens figcaption{ font-family: var(--mono); font-size: 11px; color: var(--stone); margin-top: 10px; line-height: 1.5; }
+  .screens figcaption b{ color: var(--ink); font-weight: 500; }
+  .stat-row.five{ grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .stat-row.five > div{ padding: 22px 18px; }
+  @media (max-width: 1240px){ .stat-row.five{ grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 720px){ .stat-row.five{ grid-template-columns: repeat(2, 1fr); } }
+  .journeys .frame{ max-width: 880px; }
+</style>
+</head>
+<body>
+<div id="backdrop" aria-hidden="true"></div>
+
+<nav>
+  <div class="wrap">
+    <div class="nav-mark"><span class="dot"></span> Tanmay P.</div>
+    <div class="nav-right">
+      <div class="nav-links">
+        <a href="index.html#top">Home</a>
+        <a href="work.html" class="active">Work</a>
+        <a href="lab.html">Lab</a>
+        <a href="about.html">About</a>
+        <a href="/Tanmay_Padekar_Resume_HCI.pdf" download>Resume</a>
+      </div>
+      <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+        <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"></circle><line x1="12" y1="2" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22"></line><line x1="4.93" y1="4.93" x2="6.34" y2="6.34"></line><line x1="17.66" y1="17.66" x2="19.07" y2="19.07"></line><line x1="2" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22" y2="12"></line><line x1="4.93" y1="19.07" x2="6.34" y2="17.66"></line><line x1="17.66" y1="6.34" x2="19.07" y2="4.93"></line></svg>
+        <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </button>
+    </div>
+  </div>
+</nav>
+
+<div class="progress-bar" id="progressBar"></div>
+
+<div class="stage">
+  <aside class="toc-panel">
+    <a href="work.html" class="toc-back">&#8592; Back to all work</a>
+    <div class="toc-eyebrow">On this page</div>
+    <ul class="toc-list">
+      <li><a href="#overview" class="toc-link" data-target="overview">Overview</a></li>
+      <li><a href="#problem" class="toc-link" data-target="problem">Problem</a></li>
+      <li><a href="#methods" class="toc-link" data-target="methods">How We Researched</a></li>
+      <li><a href="#participants" class="toc-link" data-target="participants">Participants</a></li>
+      <li><a href="#insights" class="toc-link" data-target="insights">Research Insights</a></li>
+      <li><a href="#synthesis" class="toc-link" data-target="synthesis">Personas &amp; Journeys</a></li>
+      <li><a href="#considerations" class="toc-link" data-target="considerations">UI Considerations</a></li>
+      <li><a href="#wireframes" class="toc-link" data-target="wireframes">Lo-fi Wireframes</a></li>
+      <li><a href="#final" class="toc-link" data-target="final">Final Design</a></li>
+      <li><a href="#impact" class="toc-link" data-target="impact">Impact</a></li>
+    </ul>
+  </aside>
+
+  <main>
+    <div class="case-head">
+      <div class="case-eyebrow">Case Study — N°003</div>
+      <h1>Tiger Track: making on-campus spending easy to follow</h1>
+      <div class="case-meta">
+        <div><div class="k">Role</div><div class="v">UX research, interaction design, UI design</div></div>
+        <div><div class="k">Space</div><div class="v">FinTech, student finance management</div></div>
+        <div><div class="k">Tools</div><div class="v">Figma, Adobe XD, Miro, Google Forms, Notion, Zoom</div></div>
+        <div><div class="k">Platform</div><div class="v">Mobile app</div></div>
+      </div>
+      <div class="case-actions">
+        <a href="#final" class="fill">See the final design ↓</a>
+        <a href="#insights">Jump to the research ↓</a>
+      </div>
+    </div>
+
+    <div class="case-hero-img">
+      <img src="assets/img/tiger-track-app-screenshot-1d949c.webp" alt="Tiger Track home screen on an iPhone held in one hand, showing Dining Dollars and Tiger Bucks balances, an alerts card and the bottom tab bar">
+    </div>
+
+    <section class="case-section" id="overview">
+      <div class="case-section-label">Overview</div>
+      <h2>A clearer way to see and manage on-campus money</h2>
+      <div class="tldr">
+        <div><div class="k">Problem</div><p>Students couldn’t easily see where their on-campus money went. Transactions were missing details and budgets were hard to set.</p></div>
+        <div><div class="k">Solution</div><p>Tiger Track: balances, deposits, spending summaries, statements and low-balance alerts in one mobile app.</p></div>
+        <div><div class="k">My role</div><p>UX research, interaction design and UI design, from usability sessions to the final screens.</p></div>
+        <div><div class="k">Outcome</div><p>30% of students adopted the app within 3 months, and support tickets to RIT Financial Services dropped 50%.</p></div>
+      </div>
+      <p style="margin-top:28px">Tiger Track is a platform for on-campus finance tracking, built to analyze and manage expenses and budgets. It’s designed for RIT students who want to track spending, manage budgets and improve their financial literacy. It also supports RIT Financial Services and the Students’ Finance Office.</p>
+      <p>Before designing anything, we studied how people use Tiger Spend, the existing app, to make deposits and track expenses.</p>
+    </section>
+
+    <section class="case-section" id="problem">
+      <div class="case-section-label">Problem</div>
+      <h2>Students couldn’t tell where their money was going</h2>
+      <div class="split">
+        <ul class="case-list">
+          <li>Many RIT students struggle to track expenses, manage budgets and understand where their money goes.</li>
+          <li>Current financial tools lack a student-friendly experience, which makes it hard to categorize expenses and set budgets.</li>
+        </ul>
+        <figure class="photo"><img src="assets/img/tigertrack-problem.webp" alt="A student sitting at a table, looking at a phone with a worried expression" loading="lazy"></figure>
+      </div>
+    </section>
+
+    <section class="case-section" id="methods">
+      <div class="case-section-label">How We Researched</div>
+      <h2>Six methods, each chosen for what it could catch</h2>
+      <p>We ran moderated sessions with people using Tiger Spend for real tasks, and combined what we saw with performance data and surveys.</p>
+      <div class="table-wrap">
+        <table class="compare methods">
+          <thead><tr><th>Method</th><th>What we did</th><th>Why it mattered</th></tr></thead>
+          <tbody>
+            <tr><th><small>01</small>Zoom recording</th><td>Recorded participants’ screens and facial expressions over Zoom, with consent. A moderator guided each session and asked survey questions between tasks while team members took notes.</td><td>We could revisit sessions for deeper analysis, so no critical observation was missed, and analyze task performance and reactions as they happened.</td></tr>
+            <tr><th><small>02</small>Contextual inquiry</th><td>Observed and talked with participants as they used Tiger Spend in real scenarios, collecting strengths, weaknesses and pain points directly from them.</td><td>Real-time, in-context insight into behavior, with no recall bias. Think-aloud let us follow how people reasoned.</td></tr>
+            <tr><th><small>03</small>Performance data</th><td><ul><li>Task completion rate</li><li>Time spent per task</li><li>Navigation errors, such as misclicks and help requests</li></ul></td><td>An objective view of how the app performs, showing where people struggle so improvements can be targeted.</td></tr>
+            <tr><th><small>04</small>Emotional response tracking</th><td>Watched for confusion, frustration, struggle and satisfaction during each task.</td><td>Catches subtle pain points that metrics alone miss.</td></tr>
+            <tr><th><small>05</small>Survey data</th><td>Structured feedback through post-task surveys and a moderated post-test interview, with targeted questions on functionality, usability and how well features worked.</td><td>Both quantitative and qualitative analysis, pointing to specific pain points and areas to improve.</td></tr>
+            <tr><th><small>06</small>Post-task survey &amp; interview</th><td>Feedback from a broader range of users: students, faculty and staff. Surveys ran right after each task, while memory was fresh.</td><td>Accurate feedback on individual features and a more focused analysis of each interaction.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="case-section" id="participants">
+      <div class="case-section-label">Participants</div>
+      <h2>Students, faculty and staff, each with their own way through the app</h2>
+      <p>Six participants aged 21 to 42 completed the tasks. Completion rates ranged from 65% to 95%, and each person leaned on different strategies.</p>
+      <div class="table-wrap">
+        <table class="compare participants">
+          <thead><tr><th>ID</th><th>Age</th><th>Gender</th><th>Background</th><th>Task completion</th><th>Common strategy</th><th>What it tells us</th></tr></thead>
+          <tbody>
+            <tr><th>P1</th><td class="num">21</td><td>Female</td><td>Undergrad, Liberal Arts</td><td class="num">90%</td><td>Frequently uses the dashboard for balance updates</td><td>Prefers minimal clicks and clear access to dashboard information; needs a streamlined layout</td></tr>
+            <tr><th>P2</th><td class="num">23</td><td>Male</td><td>Grad student, CS</td><td class="num">70%</td><td>Uses mobile primarily, favors touch interactions</td><td>Mobile optimization is critical; gestures and larger touch targets could help on small screens</td></tr>
+            <tr><th>P3</th><td class="num">42</td><td>Male</td><td>Faculty</td><td class="num">85%</td><td>Prefers the recurring payment feature but finds setup confusing</td><td>Needs a simpler recurring payment setup with better labels to support financial planning</td></tr>
+            <tr><th>P4</th><td class="num">36</td><td>Female</td><td>Faculty</td><td class="num">95%</td><td>Navigates back and forth to double-check information</td><td>Clearer page labels and breadcrumbs would help people check or verify data mid-task</td></tr>
+            <tr><th>P5</th><td class="num">34</td><td>Male</td><td>Staff, Admin</td><td class="num">65%</td><td>Bulk deposits and updates; uses desktop only</td><td>Larger fields and quick-deposit options would make admin work easier</td></tr>
+            <tr><th>P6</th><td class="num">24</td><td>Female</td><td>Grad, Data Science</td><td class="num">80%</td><td>Relies heavily on low-balance warnings</td><td>Needs customizable, prominent low-balance notifications, especially for busy students</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="case-section" id="insights">
+      <div class="case-section-label">Research Insights</div>
+      <h2>The core issue: transactions without the details people need</h2>
+      <div class="insight-board">
+        <div><div class="k">Survey objective</div><p>Understand how students use Tiger Spend for deposits and expense tracking.</p></div>
+        <div><div class="k">Key pain point</div><p>No clear, user-friendly way to see detailed transactions: item descriptions, purchase locations and costs.</p></div>
+        <div><div class="k">Challenges</div><ul><li>Students struggle to analyze spending patterns because details are missing.</li><li>Budgeting is difficult, which often leads to overspending.</li></ul></div>
+        <div><div class="k">UX opportunity</div><ul><li>A more intuitive, data-driven interface.</li><li>Real-time transaction summaries and visual spending insights.</li><li>More financial transparency for better budgeting and decisions.</li></ul></div>
+        <div class="wide"><div class="k">The impact we aimed for</div><p>Greater user control, less financial stress and better financial awareness.</p></div>
+      </div>
+      <h3 class="sub-h">What each finding meant for the design</h3>
+      <div class="table-wrap">
+        <table class="compare">
+          <thead><tr><th>Insight</th><th>Seen in</th><th>Key takeaway</th></tr></thead>
+          <tbody>
+            <tr><th>High dashboard use</th><td>P1, P4</td><td>Prioritize dashboard clarity and accessibility</td></tr>
+            <tr><th>Mobile optimization</th><td>P2</td><td>Larger touch targets and a better mobile layout</td></tr>
+            <tr><th>Recurring payments</th><td>P3</td><td>Simplify setup and label the options clearly</td></tr>
+            <tr><th>Error feedback challenges</th><td>Multiple</td><td>Detailed, actionable error messages are essential</td></tr>
+            <tr><th>Low-balance notifications</th><td>P6</td><td>Customizable alerts that are easy to set</td></tr>
+            <tr><th>Desktop efficiency for faculty and staff</th><td>P5</td><td>Quick-deposit options and larger fields improve productivity</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="case-section" id="synthesis">
+      <div class="case-section-label">Personas &amp; Journeys</div>
+      <h2>From observations to people, themes and journeys</h2>
+      <h3 class="sub-h">User personas</h3>
+      <p>Three personas for the groups we tested with: faculty, staff and students. Click a persona to see it full size.</p>
+      <div class="persona-grid">
+        <figure><a href="assets/img/tigertrack-persona-1.webp" target="_blank" rel="noopener"><img src="assets/img/tigertrack-persona-1.webp" alt="Persona: Dr. John Alvarez, 43, faculty and associate professor in HCI, a past user. Goals, needs and pain points." loading="lazy"></a><figcaption>Dr. John Alvarez · Faculty, past user</figcaption></figure>
+        <figure><a href="assets/img/tigertrack-persona-2.webp" target="_blank" rel="noopener"><img src="assets/img/tigertrack-persona-2.webp" alt="Persona: Selena Paul, 39, facilities manager in campus operations, a frequent user. Goals, needs and pain points." loading="lazy"></a><figcaption>Selena Paul · Staff, frequent user</figcaption></figure>
+        <figure><a href="assets/img/tigertrack-persona-3.webp" target="_blank" rel="noopener"><img src="assets/img/tigertrack-persona-3.webp" alt="Persona: Chris Thomas, 20, computer science sophomore, a frequent user. Goals, needs and pain points." loading="lazy"></a><figcaption>Chris Thomas · Student, frequent user</figcaption></figure>
+      </div>
+
+      <h3 class="sub-h">Affinity mapping</h3>
+      <p>We grouped session notes into five themes: trust and security concerns, UX and usability issues, payment process specifics, task-specific issues, and technical issues.</p>
+      <figure class="shot"><div class="frame scroll"><img src="assets/img/tigertrack-affinity.webp" alt="Affinity diagram with sticky notes grouped under Trust and Security Concerns, UX and Usability Issues, Payment Process Specifics, Task Specific Issues and Technical Issues" loading="lazy"></div></figure>
+
+      <h3 class="sub-h">User journey maps</h3>
+      <p>We mapped the three core tasks step by step: user actions, design opportunities, and how people felt at each stage.</p>
+      <div class="journeys">
+        <figure><div class="frame"><img src="assets/img/tigertrack-journey-deposit.webp" alt="Journey map for the deposit process: accessing the website, filling basic information, filling billing information and exit" loading="lazy"></div><figcaption><b>Journey 01</b>Deposit process</figcaption></figure>
+        <figure><div class="frame"><img src="assets/img/tigertrack-journey-low-balance.webp" alt="Journey map for setting a low balance warning: accessing the website, navigating to settings, setting the warning and exit" loading="lazy"></div><figcaption><b>Journey 02</b>Setting a low-balance warning</figcaption></figure>
+        <figure><div class="frame"><img src="assets/img/tigertrack-journey-check-balance.webp" alt="Journey map for checking a balance: going to the website, navigating to the balance section, viewing the balance and exit" loading="lazy"></div><figcaption><b>Journey 03</b>Checking a balance</figcaption></figure>
+      </div>
+    </section>
+
+    <section class="case-section" id="considerations">
+      <div class="case-section-label">UI Considerations</div>
+      <h2>What the redesign had to get right</h2>
+      <p>The research turned into five areas for the redesign, focused on the deposit, balance and low-balance warning tasks.</p>
+      <div class="consider">
+        <div>
+          <div class="k">01</div><div class="h">Navigational structure</div>
+          <ul>
+            <li>A top navigation menu, so people don’t have to scroll.</li>
+            <li>Highlight the active section so people always know which page they’re on.</li>
+            <li>Sidebar navigation can be collapsible.</li>
+            <li>Keep actions on a single page instead of jumping to new pages. New information can expand under the field it belongs to, so “View” doesn’t need to open another page.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="k">02</div><div class="h">Design</div>
+          <ul>
+            <li>Consistent buttons, fonts and input boxes across all pages.</li>
+            <li>Larger words and sections, using the available white space, especially for crucial fields like payment or guardian information.</li>
+            <li>Clearer distinctions between sections, such as different accounts on the home page.</li>
+            <li>A mobile-friendly interface with simpler navigation and larger touch targets.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="k">03</div><div class="h">Task-related features</div>
+          <ul>
+            <li>Replace checkboxes with toggle switches where it simplifies actions.</li>
+            <li>Remove drop-down menus that have only one option.</li>
+            <li>“Save payment info” should come after card details, not before.</li>
+            <li>Auto-fill or card detection, ideally with Apple Pay.</li>
+            <li>A custom amount field plus preset increments.</li>
+            <li>Optional push notifications to reduce logins, and SMS low-balance alerts to guardians.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="k">04</div><div class="h">Information and organization</div>
+          <ul>
+            <li>Label payment fields clearly: “Card Type”, “Card Number” and “CVV”.</li>
+            <li>Icons and labels for each account type, with short explanations behind info buttons.</li>
+            <li>Tooltips, FAQs or hover explanations for complex fields and actions.</li>
+            <li>One clearly labeled email field with an “Add” button for more.</li>
+            <li>Clearly labeled, formatted dates, for example on the low-balance alert page.</li>
+          </ul>
+        </div>
+        <div class="wide">
+          <div class="k">05</div><div class="h">Error messaging and feedback</div>
+          <ul>
+            <li>Error messages that are clear and explain how to fix the problem.</li>
+            <li>Distinct pop-ups for successful actions and for warnings.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section" id="wireframes">
+      <div class="case-section-label">Lo-fi Wireframes</div>
+      <h2>Nine screens to test the structure before the visuals</h2>
+      <p>Login, home, alerts, balance and transactions, budget tracking, funds, statements and settings, all sharing one bottom tab bar: Deposit, Manage, Home, Track and More.</p>
+      <figure class="shot"><div class="frame scroll"><img src="assets/img/tigertrack-wireframes.webp" alt="Low-fidelity wireframes: login screen, homepage, manage alerts, balance and transactions, two budget track screens, manage funds, statements and settings" loading="lazy"></div></figure>
+    </section>
+
+    <section class="case-section" id="final">
+      <div class="case-section-label">Final Design</div>
+      <h2>Tiger Track: balances, deposits, alerts and spending in one place</h2>
+      <p>The final design uses RIT’s orange with a tiger mark. Home answers the first question people come with, “how much do I have?”, by showing Dining Dollars and Tiger Bucks right away. Everything else is one tap away in the tab bar.</p>
+      <figure class="shot"><div class="frame"><img src="assets/img/tigertrack-cover.webp" alt="Tiger Track cover: On-campus Finance Tracking, with the home and login screens on two iPhones and a student smiling at her phone" loading="lazy"></div></figure>
+
+      <div class="screen-group">
+        <div class="k">Getting in</div>
+        <div class="screens">
+          <figure><img src="assets/img/tigertrack-screen-login.webp" alt="Login screen with RIT username and password" loading="lazy"><figcaption><b>Login</b><br>RIT username and password</figcaption></figure>
+          <figure><img src="assets/img/tigertrack-screen-home.webp" alt="Home screen with Dining Dollars and Tiger Bucks balances and an alerts card" loading="lazy"><figcaption><b>Homepage</b><br>Balances first, alerts below</figcaption></figure>
+          <figure><img src="assets/img/tigertrack-screen-tigerpay-qr.webp" alt="TigerPay QR code over the home screen" loading="lazy"><figcaption><b>TigerPay QR</b><br>Pay from the top corner of any screen</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="screen-group">
+        <div class="k">Adding money</div>
+        <div class="screens">
+          <figure><img src="assets/img/tigertrack-screen-deposit.webp" alt="Make a deposit screen with account, amount and send-to fields" loading="lazy"><figcaption><b>Make a deposit</b><br>Account, amount and who it’s for</figcaption></figure>
+          <figure><img src="assets/img/tigertrack-screen-billing.webp" alt="Billing info screen with address and payment options including credit card and Apple Pay" loading="lazy"><figcaption><b>Billing</b><br>Card details, then Apple Pay as an option</figcaption></figure>
+          <figure><img src="assets/img/tigertrack-screen-recurring.webp" alt="Recurring deposits tab for scheduling automatic deposits" loading="lazy"><figcaption><b>Recurring deposits</b><br>Account, amount and period</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="screen-group">
+        <div class="k">Tracking spending</div>
+        <div class="screens">
+          <figure><img src="assets/img/tigertrack-screen-budget-summary.webp" alt="Category summary screen with a ring chart and totals for Dining Dollars, Tiger Bucks and Gracies Meals" loading="lazy"><figcaption><b>Budget track</b><br>Category summary by month</figcaption></figure>
+          <figure><img src="assets/img/tigertrack-screen-budget-tigerbucks.webp" alt="Tiger Bucks spending chart by week, month and year with categories" loading="lazy"><figcaption><b>Budget track</b><br>Spending over time, by category</figcaption></figure>
+          <figure><img src="assets/img/tigertrack-screen-balance.webp" alt="Balance screen with Tiger Bucks, Dining Dollars and Gracie's Meal balances and a transactions list" loading="lazy"><figcaption><b>Balance &amp; transactions</b><br>Every account and recent purchases</figcaption></figure>
+        </div>
+      </div>
+
+      <div class="screen-group">
+        <div class="k">Alerts, records and help</div>
+        <div class="screens">
+          <figure><img src="assets/img/tigertrack-screen-manage-alerts.webp" alt="Manage alerts screen for setting a low-balance alert and where to send it" loading="lazy"><figcaption><b>Manage alerts</b><br>Set a low-balance alert</figcaption></figure>
+          <figure><img src="assets/img/tigertrack-screen-statements.webp" alt="Account statements screen with Tiger Bucks history and downloadable statements" loading="lazy"><figcaption><b>Statements</b><br>History and downloadable statements</figcaption></figure>
+          <figure><img src="assets/img/tigertrack-screen-menu.webp" alt="More menu with Transactions, Settings, FAQs and Log out" loading="lazy"><figcaption><b>Menu</b><br>Transactions, settings, FAQs</figcaption></figure>
+          <figure><img src="assets/img/tigertrack-screen-settings.webp" alt="Settings screen with language, text size, theme, accessibility and payment notifications" loading="lazy"><figcaption><b>Settings</b><br>Text size, theme, accessibility, notifications</figcaption></figure>
+          <figure><img src="assets/img/tigertrack-screen-faqs.webp" alt="FAQs screen with expandable questions" loading="lazy"><figcaption><b>FAQs</b><br>Answers for the most common questions</figcaption></figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="case-section" id="impact">
+      <div class="case-section-label">Impact</div>
+      <h2>Better financial management for RIT students</h2>
+      <p>Tiger Track improved how RIT students manage their on-campus money, and it reduced the load on RIT Financial Services.</p>
+      <div class="stat-row five">
+        <div><div class="num">30%</div><div class="lbl">of students adopted the app within 3 months</div></div>
+        <div><div class="num">40%</div><div class="lbl">better budget awareness, as reported by users</div></div>
+        <div><div class="num">60%</div><div class="lbl">faster expense tracking</div></div>
+        <div><div class="num">50%</div><div class="lbl">less overspending with alerts</div></div>
+        <div><div class="num">50%</div><div class="lbl">fewer support tickets at RIT Financial Services</div></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div class="next-project">
+  <div class="wrap" style="padding:0;">
+    <div class="k">Next case study</div>
+    <a href="mycourses.html" class="card">
+      <div style="font-family:var(--mono); font-size:11px; color:var(--stone); margin-bottom:6px;">N°001 &#8594;</div>
+      <div style="font-family:var(--display); font-weight:600; font-size:20px;">Redesigning RIT's Learning Management System to reduce student stress and improve academic workflows</div>
+    </a>
+  </div>
+</div>
+
+<footer id="contact">
+  <div class="wrap">
+    <h1 class="footer-head">Let's build <span class="accent">something</span> together.</h1>
+    <a href="mailto:tp1035@g.rit.edu" class="footer-back">tp1035@g.rit.edu →</a>
+    <br>
+    <a href="index.html#top" class="footer-back">← Back to home</a>
+    <div class="footer-bottom">
+      <span>© 2026 Tanmay Padekar. All rights reserved.</span>
+      <span>Designed &amp; built from scratch.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  const themeToggle = document.getElementById('theme-toggle');
+  function setTheme(theme){
+    if (theme === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    try { localStorage.setItem('theme', theme); } catch(e){}
+    themeToggle.setAttribute('aria-pressed', theme === 'dark');
+    themeToggle.setAttribute('aria-label', theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode');
+  }
+  themeToggle.addEventListener('click', () => {
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    setTheme(isDark ? 'light' : 'dark');
+  });
+  if (document.documentElement.getAttribute('data-theme') === 'dark') {
+    themeToggle.setAttribute('aria-pressed', 'true');
+    themeToggle.setAttribute('aria-label', 'Switch to light mode');
+  }
+
+  // Highlight the active TOC entry based on scroll position
+  const tocLinks = Array.from(document.querySelectorAll('.toc-link[data-target]'));
+  const sections = tocLinks.map(l => document.getElementById(l.dataset.target)).filter(Boolean);
+  function updateActive(){
+    let current = sections[0];
+    const scrollPos = window.scrollY + 100;
+    sections.forEach(el => { if (el.offsetTop <= scrollPos) current = el; });
+    tocLinks.forEach(l => l.classList.toggle('is-active', current && l.dataset.target === current.id));
+  }
+  window.addEventListener('scroll', updateActive, { passive: true });
+  updateActive();
+
+  // ---------- Reading progress bar ----------
+  const progressBar = document.getElementById('progressBar');
+  function updateProgress(){
+    const doc = document.documentElement;
+    const scrollTop = window.scrollY;
+    const scrollable = doc.scrollHeight - window.innerHeight;
+    const pct = scrollable > 0 ? (scrollTop / scrollable) * 100 : 0;
+    progressBar.style.width = pct + '%';
+  }
+  window.addEventListener('scroll', updateProgress, { passive: true });
+  window.addEventListener('resize', updateProgress);
+  updateProgress();
+
+  // ---------- Scroll-reveal for case sections ----------
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const caseSections = document.querySelectorAll('.case-section');
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const revealObserver = new IntersectionObserver((observed) => {
+      observed.forEach(item => {
+        if (item.isIntersecting) {
+          item.target.classList.add('is-revealed');
+          revealObserver.unobserve(item.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    caseSections.forEach(el => revealObserver.observe(el));
+  } else {
+    caseSections.forEach(el => el.classList.add('is-revealed'));
+  }
+
+  // ---------- Count-up animation for stat numbers ----------
+  const statNums = document.querySelectorAll('.stat-row .num');
+  function animateCount(el){
+    const raw = el.textContent.trim();
+    const match = raw.match(/^([\d.]+)(.*)$/);
+    if (!match) return;
+    const target = parseFloat(match[1]);
+    const suffix = match[2];
+    const isDecimal = match[1].includes('.');
+    const duration = 900;
+    const start = performance.now();
+    function tick(now){
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      const current = target * eased;
+      el.textContent = (isDecimal ? current.toFixed(2) : Math.round(current)) + suffix;
+      if (progress < 1) requestAnimationFrame(tick);
+      else el.textContent = raw;
+    }
+    requestAnimationFrame(tick);
+  }
+  if ('IntersectionObserver' in window && !reduceMotion) {
+    const statObserver = new IntersectionObserver((observed) => {
+      observed.forEach(item => {
+        if (item.isIntersecting) {
+          animateCount(item.target);
+          statObserver.unobserve(item.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    statNums.forEach(el => statObserver.observe(el));
+  }
+</script>
+
+</body>
+</html>
