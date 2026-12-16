@@ -29,7 +29,7 @@
   .frame{ border:1px solid var(--line); background:color-mix(in srgb, var(--bg) 55%, transparent); }
   .hero{ padding-top:32px; }
   .hero-grid{ display:block; }
-  .hg-main{ padding:72px 56px; min-height:580px; display:flex; flex-direction:column; justify-content:center; }
+  .hg-main{ padding:72px 56px; }
   .hero-copy{ max-width:700px; container-type:inline-size; }
   .hg-main .hero-title{ font-size:clamp(31px, 8.8cqi, 70px); color:var(--fg); margin-top:22px; }
   .hg-main .hero-title .hl{ color:var(--signal); }
@@ -38,9 +38,6 @@
   .hg-main{ position:relative; overflow:hidden; isolation:isolate; background:color-mix(in srgb, var(--bg) 88%, transparent); }
   .hg-main > :not(.hc){ position:relative; z-index:2; }
   .hc{ position:absolute; pointer-events:none; }
-  /* planet + moon, drawn on a canvas behind the copy */
-  .orb{ top:0; right:0; bottom:0; width:58%; z-index:0; }
-  .orb canvas{ display:block; width:100%; height:100%; }
   .hg-main .hl{ white-space:nowrap; }
   .hero-lead{ margin-top:24px; max-width:56ch; font-size:18px; line-height:1.6; color:var(--text-body); }
   .hero-lead strong{ color:var(--fg); font-weight:500; }
@@ -156,8 +153,7 @@
 
   /* ---------- Responsive ---------- */
   @media (max-width: 1020px){
-    .hg-main{ padding:48px 32px 0; min-height:0; }
-    .orb{ position:relative; width:auto; height:360px; margin:8px -32px 0; }
+    .hg-main{ padding:48px 32px 40px; }
     .st-side{ padding:28px 28px; }
   }
   @media (max-width: 860px){
@@ -170,8 +166,7 @@
   @media (max-width: 720px){
     :root{ --space-gutter:20px; --space-section:56px; }
     .hero{ padding-top:16px; }
-    .hg-main{ padding:40px 20px 0; }
-    .orb{ height:300px; margin:4px -20px 0; }
+    .hg-main{ padding:40px 20px 32px; }
     .st-layer .conn{ display:none; }
     .stack{ display:flex; flex-direction:column; }
     .stack .st-side[aria-hidden]{ display:none; }
@@ -252,7 +247,6 @@
           <a href="/Tanmay_Padekar_Resume_HCI.pdf" download class="btn btn-ghost">Download résumé</a>
         </div>
         </div>
-        <div class="hc orb" aria-hidden="true"><canvas></canvas></div>
       </div>
     </div>
   </div></section>
@@ -414,120 +408,6 @@
       sync(); window.dispatchEvent(new Event('resize'));
     });
   })();
-
-  // Hero: a planet and its moon. The planet turns, the moon orbits and the light
-  // drifts slowly, so both pass through phases. Drawn per pixel at low resolution.
-  {
-    const stage=document.querySelector('.orb'), cv=stage.querySelector('canvas'), ctx=cv.getContext('2d');
-    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const clamp=(v,a,b)=>v<a?a:v>b?b:v, sstep=(a,b,v)=>{ v=clamp((v-a)/(b-a),0,1); return v*v*(3-2*v); };
-
-    // seeded value noise, so the surface is the same on every visit
-    let seed=11; const rnd=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
-    const NG=64, grid=new Float32Array(NG*NG).map(rnd);
-    const vn=(x,y)=>{ const xi=Math.floor(x), yi=Math.floor(y), xf=x-xi, yf=y-yi, u=xf*xf*(3-2*xf), v=yf*yf*(3-2*yf);
-      const g=(i,j)=>grid[((j%NG+NG)%NG)*NG+((i%NG+NG)%NG)];
-      return (g(xi,yi)*(1-u)+g(xi+1,yi)*u)*(1-v)+(g(xi,yi+1)*(1-u)+g(xi+1,yi+1)*u)*v; };
-    const fbm=(x,y)=>vn(x,y)*.55+vn(x*2.1,y*2.1)*.28+vn(x*4.3,y*4.3)*.17;
-
-    // surface textures: soft pastel gas bands for the planet, grey craters for the moon
-    const TW=512, TH=256;
-    const pal=[[92,104,146],[159,212,255],[196,186,240],[247,166,200],[255,198,168],[238,234,228]];
-    const mix=(a,b,t)=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,a[2]+(b[2]-a[2])*t];
-    const ptex=new Float32Array(TW*TH*3), mtex=new Float32Array(TW*TH*3);
-    // f(lon) blended with f(lon-P) so the texture wraps around the sphere with no seam
-    const PER=16, wrap=(f,lon,lat)=>f(lon,lat)*(1-lon/PER)+f(lon-PER,lat)*(lon/PER);
-    const band=(lon,lat)=>{ const w=fbm(lon*.35+20, lat*5)*1.7; let t=.5+.5*Math.sin(lat*22+w*2.1); return clamp(t*.82+fbm(lon*.5, lat*14)*.26,0,1); };
-    const rock=(lon,lat)=>150+fbm(lon*1.4+40,lat*14)*70-Math.max(0,fbm(lon*3+9,lat*30)-.55)*260;
-    for(let j=0;j<TH;j++){ const lat=j/TH; for(let i=0;i<TW;i++){
-      const lon=i/TW*PER, t=wrap(band,lon,lat);
-      const k=t*(pal.length-1), a=Math.min(pal.length-2,k|0), c=mix(pal[a],pal[a+1],k-a);
-      const o=(j*TW+i)*3; ptex[o]=c[0]*.84; ptex[o+1]=c[1]*.84; ptex[o+2]=c[2]*.84;
-      const m=wrap(rock,lon,lat); mtex[o]=m; mtex[o+1]=m*.99; mtex[o+2]=m*1.02;
-    }}
-
-    // a lit sphere rendered into its own small canvas; normals are cached per size
-    const sphere=n=>{ const c=document.createElement('canvas'); c.width=c.height=n;
-      const cx=c.getContext('2d'), img=cx.createImageData(n,n), px=[];
-      for(let y=0;y<n;y++) for(let x=0;x<n;x++){
-        const sx=(x+.5)/n*2-1, sy=(y+.5)/n*2-1, r2=sx*sx+sy*sy; if(r2>1.04) continue;
-        const z=Math.sqrt(Math.max(0,1-r2)), rr=Math.sqrt(r2);
-        px.push(x,y,sx,sy,z,Math.atan2(sx,z),Math.acos(clamp(-sy,-1,1))/Math.PI, clamp((1-rr)*n*.5+.5,0,1));
-      }
-      return {c,cx,img,px,n};
-    };
-    const paint=(S,tex,rot,L,night,rimOn)=>{
-      const d=S.img.data, P=S.px, n=S.n; d.fill(0);
-      for(let k=0;k<P.length;k+=8){
-        const x=P[k],y=P[k+1],nx=P[k+2],ny=P[k+3],nz=P[k+4],lon=P[k+5],v=P[k+6],a=P[k+7];
-        const dl=nx*L[0]+ny*L[1]+nz*L[2];
-        const lit=sstep(-.14,.3,dl)*(.42+.58*Math.max(dl,0));
-        let u=((lon+rot)/(2*Math.PI))%1; if(u<0) u+=1;
-        const o=((Math.min(TH-1,v*TH|0))*TW+(u*TW|0))*3;
-        let r=night[0]+(tex[o]-night[0])*lit, g=night[1]+(tex[o+1]-night[1])*lit, b=night[2]+(tex[o+2]-night[2])*lit;
-        if(rimOn){ const rim=Math.pow(1-nz,2.6)*(.25+.75*sstep(-.35,.45,dl)), s=.5-ny*.5;
-          r+=(159+(247-159)*s)*rim*.85; g+=(212+(166-212)*s)*rim*.85; b+=(255+(200-255)*s)*rim*.85; }
-        const q=(y*n+x)*4; d[q]=r; d[q+1]=g; d[q+2]=b; d[q+3]=a*255;
-      }
-      S.cx.putImageData(S.img,0,0);
-    };
-
-    let W=0,H=0,dpr=1,P=null,M=null,stars=[],rot=0,orbit=2.2,phase=.6,last=0,raf=0,on=true;
-    const size=()=>{
-      dpr=Math.min(2,devicePixelRatio||1); W=stage.clientWidth; H=stage.clientHeight; if(!W||!H) return;
-      cv.width=W*dpr; cv.height=H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
-      const R=geo().R;
-      P=sphere(Math.min(380,Math.round(R*2*Math.min(dpr,1.5)*.8)));
-      M=sphere(Math.max(24,Math.round(R*.44*Math.min(dpr,1.5))));
-      seed=5; stars=Array.from({length:70},()=>[rnd()*W,rnd()*H,rnd()*.9+.3,rnd()]);
-      frame(performance.now(),true);
-    };
-    const geo=()=>{ const wide=W>H*1.05;
-      const R=wide?Math.min(H*.27,W*.23):Math.min(H*.3,W*.27);
-      return {R, cx:wide?W*.62:W*.5, cy:H*.5, a:R*(wide?1.5:1.62), b:R*.3, tilt:-.24}; };
-
-    function frame(now,still){
-      if(!still) raf=0; if(!P) return;
-      const dt=still?0:Math.min(.05,(now-(last||now))/1000); last=now;
-      rot+=dt*(2*Math.PI/110); orbit+=dt*(2*Math.PI/30); phase+=dt*(2*Math.PI/50);
-      const light=document.documentElement.getAttribute('data-theme')==='light';
-      const th=1.55*Math.sin(phase), L=[Math.sin(th)*.92,-.34,Math.cos(th)*.92], ln=Math.hypot(...L); L[0]/=ln; L[1]/=ln; L[2]/=ln;
-      const night=light?[190,196,210]:[13,13,16];
-      const {R,cx,cy,a,b,tilt}=geo(), ct=Math.cos(tilt), st=Math.sin(tilt);
-      ctx.clearRect(0,0,W,H);
-
-      if(!light) for(const s of stars){ ctx.fillStyle=`rgba(255,255,255,${.12+s[3]*.3})`; ctx.fillRect(s[0],s[1],s[2],s[2]); }
-
-      // soft halo, brighter on the lit side
-      const hx=cx+L[0]*R*.35, hy=cy+L[1]*R*.35, halo=ctx.createRadialGradient(hx,hy,R*.6,cx,cy,R*1.9);
-      halo.addColorStop(0,light?'rgba(159,212,255,.24)':'rgba(159,212,255,.16)');
-      halo.addColorStop(.45,light?'rgba(247,166,200,.12)':'rgba(247,166,200,.07)');
-      halo.addColorStop(1,'rgba(247,166,200,0)');
-      ctx.fillStyle=halo; ctx.beginPath(); ctx.arc(cx,cy,R*1.9,0,7); ctx.fill();
-
-      // orbit path, split so the front half crosses over the planet
-      const ring=(from,to)=>{ ctx.beginPath(); ctx.ellipse(cx,cy,a,b,tilt,from,to);
-        ctx.strokeStyle=light?'rgba(20,20,20,.16)':'rgba(255,255,255,.14)'; ctx.lineWidth=1; ctx.setLineDash([3,5]); ctx.stroke(); ctx.setLineDash([]); };
-      const ex=Math.cos(orbit)*a, ey=Math.sin(orbit)*b, mx=cx+ex*ct-ey*st, my=cy+ex*st+ey*ct;
-      const front=Math.sin(orbit)>0, mr=R*.2*(1+.12*Math.sin(orbit));
-      const moon=()=>{ paint(M,mtex,orbit*.5,L,night,false);
-        ctx.save(); ctx.globalAlpha=front?1:.92; ctx.drawImage(M.c,mx-mr,my-mr,mr*2,mr*2); ctx.restore(); };
-
-      ring(Math.PI,2*Math.PI);
-      if(!front) moon();
-      paint(P,ptex,rot,L,night,true);
-      ctx.imageSmoothingQuality='high'; ctx.drawImage(P.c,cx-R,cy-R,R*2,R*2);
-      ring(0,Math.PI);
-      if(front) moon();
-
-      if(!reduce && on && !still) raf=requestAnimationFrame(frame);
-    }
-    const play=()=>{ if(!reduce && on && !raf){ last=0; raf=requestAnimationFrame(frame); } };
-    new IntersectionObserver(es=>{ on=es[0].isIntersecting; if(on) play(); else { cancelAnimationFrame(raf); raf=0; } }).observe(stage);
-    document.addEventListener('visibilitychange',()=>{ if(document.hidden){ cancelAnimationFrame(raf); raf=0; } else play(); });
-    new ResizeObserver(()=>{ size(); play(); }).observe(stage);
-    window.addEventListener('resize',()=>frame(performance.now(),true));
-  }
 
   // How I work: build the isometric stack, then light one layer at a time
   {
