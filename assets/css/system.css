@@ -94,26 +94,40 @@ nav{ background:color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filt
 .toc-link.is-active{ color:var(--ink); background:var(--shadow-soft); }
 .toc-link.is-active::before{ background:var(--signal); border-color:var(--signal); }
 
-/* ---------- Page background: charcoal, frame lines, grain ----------
-   Two frame lines inset from the page edges, drawn on the canvas so they
-   scroll with the page; with the pages' own section dividers and menu edge
-   they close the content into panels. A soft fixed lift sits at the top.
-   The grain is the pages' own #backdrop layer. */
-:root{ --frame:rgba(20,20,20,0.11); --frame-lift:rgba(255,255,255,0.55); --frame-inset:12px; }
-:root:has(#bg-gradient){ --frame-inset:32px; } /* homepage: clear of the side ruler */
-[data-theme="dark"]{ --frame:rgba(255,255,255,0.11); --frame-lift:rgba(255,255,255,0.04); }
-body{
-  background-color:var(--paper);
-  background-image:
-    linear-gradient(var(--frame), var(--frame)),
-    linear-gradient(var(--frame), var(--frame)),
-    radial-gradient(90% 60% at 50% 0%, var(--frame-lift), transparent 75%);
-  background-size:1px 100%, 1px 100%, 100% 100vh;
-  background-position:left var(--frame-inset) top 0, right var(--frame-inset) top 0, 0 0;
-  background-repeat:no-repeat;
-  background-attachment:scroll, scroll, fixed;
+/* ---------- Page background: dot grid, fibre grain, vignette ----------
+   A fixed layer (#backdrop, present on every page) carries a 30px dot grid,
+   a soft fibre texture over fine grain, a lift up and to the right of
+   centre, and a vignette that darkens the edges, the left side most. */
+:root{
+  --bd-dot:rgba(20,20,20,.20);
+  --bd-fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.09' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.14 .032'/%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --bd-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .10 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --bd-lift:rgba(255,255,255,.55);
+  --bd-edge:rgba(0,0,0,.06);
+  --bd-corner:rgba(0,0,0,.08);
 }
-@media (max-width: 720px){ :root{ --frame-inset:10px; } }
+[data-theme="dark"]{
+  --bd-dot:rgba(255,255,255,.38);
+  --bd-fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.09' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -.26 .06'/%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
+  --bd-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .12 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --bd-lift:rgba(255,255,255,.055);
+  --bd-edge:rgba(0,0,0,.6);
+  --bd-corner:rgba(0,0,0,.45);
+}
+body{ background:var(--paper); }
+#backdrop{
+  opacity:1;
+  background-image:
+    radial-gradient(circle, var(--bd-dot) 0 .6px, transparent 1.3px),
+    linear-gradient(90deg, var(--bd-edge) 0%, color-mix(in srgb, var(--bd-edge) 40%, transparent) 18%, transparent 40%, transparent 88%, color-mix(in srgb, var(--bd-edge) 50%, transparent) 100%),
+    radial-gradient(130% 110% at 62% 38%, transparent 45%, var(--bd-corner) 100%),
+    var(--bd-fibre),
+    var(--bd-grain),
+    radial-gradient(65% 75% at 66% 36%, var(--bd-lift), transparent 75%);
+  background-size:30px 30px, 100% 100%, 100% 100%, 320px 320px, 200px 200px, 100% 100%;
+  background-position:15px 15px, 0 0, 0 0, 0 0, 0 0, 0 0;
+  background-repeat:repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
+}
 /* ---------- Background glows: iridescent, not orange ----------
    Sky, peach and pink from the holo gradient, low and soft on the ground.
    Replaces the orange blooms on the homepage and in the footer. */
@@ -129,10 +143,6 @@ body{
   background:
     radial-gradient(45% 50% at 40% 50%, color-mix(in srgb, var(--holo-sky) var(--holo-b), transparent) 0%, transparent 70%),
     radial-gradient(40% 45% at 65% 55%, color-mix(in srgb, var(--holo-pink) var(--holo-b), transparent) 0%, transparent 70%);
-}
-[data-theme="dark"] #backdrop{
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -.3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  opacity:.13;
 }
 
 /* ---------- Footer: always dark, grid + orange bloom ---------- */
