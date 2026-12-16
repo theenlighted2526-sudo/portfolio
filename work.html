@@ -12,15 +12,14 @@
   (function(){
     try {
       const saved = localStorage.getItem('theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const theme = saved || (prefersDark ? 'dark' : 'light');
+      const theme = saved || 'dark'; // dark is the default theme
       if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     } catch (e) {}
   })();
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Unbounded:wght@500&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink:#15140F;
@@ -344,6 +343,7 @@
   }
   @media (prefers-reduced-motion: reduce){ .entry-visual::after{ transform: none; } }
 </style>
+<link rel="stylesheet" href="/assets/css/system.css">
 </head>
 <body>
 <div id="backdrop" aria-hidden="true"></div>

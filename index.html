@@ -16,8 +16,7 @@
   (function(){
     try {
       const saved = localStorage.getItem('theme');
-      const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const theme = saved || (prefersDark ? 'dark' : 'light');
+      const theme = saved || 'dark'; // dark is the default theme
       if (theme === 'dark') document.documentElement.setAttribute('data-theme', 'dark');
     } catch (e) {}
   })();
@@ -25,7 +24,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- Using native system font stack for an Apple-style look -->
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@200;300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Albert+Sans:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Unbounded:wght@500&display=swap" rel="stylesheet">
 <style>
   :root{
     --ink:#15140F;
@@ -1389,6 +1388,7 @@
   .paper-facts .k{ font-family: var(--mono); font-size: 11px; color: var(--stone); margin-top: 4px; letter-spacing: .03em; }
   @media (max-width: 560px){ .paper-facts{ grid-template-columns: 1fr 1fr; } }
 </style>
+<link rel="stylesheet" href="/assets/css/system.css">
 </head>
 <body>
 <div id="bg-gradient" aria-hidden="true"><div class="bloom bloom-a"></div><div class="bloom bloom-b"></div></div>

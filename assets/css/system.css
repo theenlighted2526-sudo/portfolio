@@ -1,0 +1,194 @@
+/* Tanmay P. Portfolio — shared design system layer.
+   Loaded after each page's own <style>, so it re-points the old variable names
+   (paper, ink, stone, signal, moss…) to the design system tokens and restyles
+   the shared components. Dark is the default theme; light is [no data-theme]. */
+
+/* ---------- Tokens: light ---------- */
+:root{
+  --paper:#f2f1ee; --ink:#141414; --body-text:#4a4a4a; --stone:#666666;
+  --line:rgba(20,20,20,0.12); --line-strong:rgba(20,20,20,0.30); --grid:rgba(20,20,20,0.055);
+  --shadow-soft:rgba(20,20,20,0.04);
+  --surface:#ffffff; --surface-raised:#e8e7e3;
+  --signal:#b93c0a; --on-signal:#ffffff; --signal-glow:rgba(255,90,31,0.18);
+  --moss:#3a4be0; --electric:#3a4be0;
+  --tile-amber:#f5b400; --tile-magenta:#e83e9a; --tile-mint:#3cb878;
+  --footer-bg:#141414; --footer-ink:#ededed;
+  --glow-signal:0 0 0 1px rgba(255,90,31,0.55), 0 0 32px rgba(255,90,31,0.22);
+  --accent-grad:linear-gradient(90deg, #8e2c08 0%, #b93c0a 45%, #c9461a 75%, #3a4be0 100%);
+  --display:'Albert Sans', 'Inter', sans-serif;
+  --body:'Albert Sans', 'Inter', sans-serif;
+  --mono:'Geist Mono', 'JetBrains Mono', monospace;
+  --accent-font:'Unbounded', 'Albert Sans', sans-serif;
+  --layout-grid:64px;
+  color-scheme:light;
+}
+/* ---------- Tokens: dark (default) ---------- */
+[data-theme="dark"]{
+  --paper:#0e0e0f; --ink:#ededed; --body-text:#a3a3a3; --stone:#8a8a8a;
+  --line:rgba(255,255,255,0.10); --line-strong:rgba(255,255,255,0.24); --grid:rgba(255,255,255,0.045);
+  --shadow-soft:rgba(255,255,255,0.04);
+  --surface:#161617; --surface-raised:#232325;
+  --signal:#ff5a1f; --on-signal:#0e0e0f; --signal-glow:rgba(255,90,31,0.32);
+  --moss:#7c89ff; --electric:#7c89ff;
+  --footer-bg:#0a0a0b;
+  --accent-grad:linear-gradient(90deg, #7a1e0c 0%, #d23d12 40%, #ff5a1f 70%, #7c89ff 100%);
+  color-scheme:dark;
+}
+
+/* ---------- Base ---------- */
+body{ font-weight:400; letter-spacing:-0.005em; }
+::selection{ background:var(--signal); color:var(--on-signal); }
+:focus-visible{ outline:2px solid var(--signal); outline-offset:3px; }
+[data-theme="dark"] .entry-visual{ background:var(--surface); }
+
+/* ---------- Nav ---------- */
+nav{ background:color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter:blur(12px); }
+.nav-links a.active{ color:var(--ink); }
+.nav-links a.active::before{ content:''; position:absolute; left:-11px; top:5px; width:5px; height:5px; background:var(--signal); }
+.theme-toggle{ border-radius:2px; border-color:var(--line-strong); }
+
+/* ---------- Buttons and links ---------- */
+.btn{ font-weight:500; border-color:var(--line-strong); }
+.btn-fill{ background:var(--signal); border-color:var(--signal); color:var(--on-signal); }
+.btn-fill:hover{ background:var(--signal); border-color:var(--signal); color:var(--on-signal); box-shadow:var(--glow-signal); }
+.btn-ghost{ color:var(--ink); border-color:var(--line-strong); }
+.btn-ghost:hover{ background:var(--shadow-soft); color:var(--ink); border-color:var(--ink); }
+.case-actions a{ font-weight:500; border-color:var(--line-strong); border-radius:2px; }
+.case-actions a.fill{ background:var(--signal); border-color:var(--signal); color:var(--on-signal); }
+.case-actions a:hover{ background:var(--shadow-soft); border-color:var(--ink); color:var(--ink); }
+.case-actions a.fill:hover{ background:var(--signal); border-color:var(--signal); color:var(--on-signal); box-shadow:var(--glow-signal); }
+.entry-readlink{ border-bottom-color:var(--line-strong); padding-bottom:3px; }
+.entry-readlink.is-soon{ border-bottom-color:var(--line-strong); }
+
+/* ---------- Tags, eyebrows, labels ---------- */
+.tag{ --corner:var(--line-strong); color:var(--stone); opacity:1; font-size:11px; padding:6px 14px; }
+.hero-eyebrow::before{ width:8px; height:8px; background:var(--signal); }
+.case-eyebrow{ display:flex; align-items:center; gap:12px; }
+.case-eyebrow::before{ content:''; width:8px; height:8px; background:var(--signal); flex-shrink:0; }
+.case-section-label::before{ content:counter(section-counter, decimal-leading-zero); padding:2px 6px; border:1px solid var(--line-strong); font-weight:400; letter-spacing:0.06em; color:var(--stone); }
+.entry-index .stat{ border-color:color-mix(in srgb, var(--moss) 60%, transparent); }
+.ledger-label .bar{ width:6px; height:6px; background:var(--signal); }
+.tldr .k{ display:flex; align-items:center; gap:8px; }
+.tldr .k::before{ content:''; width:6px; height:6px; background:var(--signal); flex-shrink:0; }
+
+/* ---------- Surfaces and cards ---------- */
+.entry-visual{ border-radius:8px; }
+.entry-result{ border-top-style:dashed; }
+.tool-tile{ background:var(--surface); border-radius:8px; }
+.tool-tile .tool-initial{ background:var(--surface-raised); border-color:var(--line-strong); border-radius:6px; }
+.stat-row > div{ background:var(--surface); border-radius:8px; }
+.case-col-card{ background:var(--surface); }
+.case-col-card.is-chosen{ background:var(--surface); border-color:var(--signal); box-shadow:var(--glow-signal); }
+.tldr > div{ background:var(--surface); }
+.table-wrap{ background:var(--surface); }
+.compare tbody tr:hover{ background:var(--shadow-soft); }
+.yes::before{ content:'■  '; color:var(--signal); }
+.no::before{ content:'□  '; color:var(--stone); }
+.hmw{ border:1px solid var(--line); border-left:2px solid var(--signal); border-radius:0 8px 8px 0; background:radial-gradient(80% 140% at 0% 50%, var(--signal-glow), transparent 70%), var(--surface); font-weight:400; letter-spacing:-0.02em; }
+.case-quote{ font-style:normal; font-weight:300; letter-spacing:-0.01em; }
+.next-project a.card{ background:var(--surface); }
+
+/* ---------- Case-study menu ---------- */
+.toc-link{ font-family:var(--body); font-size:13.5px; border-radius:2px; }
+.toc-link::before{ content:''; width:6px; height:6px; border:1px solid var(--line-strong); opacity:1; transform:none; }
+.toc-link.is-active{ color:var(--ink); background:var(--shadow-soft); }
+.toc-link.is-active::before{ background:var(--signal); border-color:var(--signal); }
+
+/* ---------- Grid backdrops ---------- */
+.case-head, .work-head{ background-image:linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px); background-size:var(--layout-grid) var(--layout-grid); background-position:-1px -1px; }
+
+/* ---------- Footer: always dark, grid + orange bloom ---------- */
+:root footer{
+  --paper:#ededed; --ink:#0a0a0b; --stone:#8a8a8a; --body-text:#a3a3a3; --line:rgba(255,255,255,0.10); --signal:#ff5a1f;
+  --accent-grad:linear-gradient(90deg, #7a1e0c 0%, #d23d12 40%, #ff5a1f 70%, #7c89ff 100%);
+  position:relative; isolation:isolate; overflow:hidden; color:#ededed;
+  background-color:var(--footer-bg);
+  background-image:linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
+  background-size:var(--layout-grid) var(--layout-grid);
+}
+:root footer::before{ content:''; position:absolute; inset:0; z-index:-1; pointer-events:none; background:radial-gradient(50% 80% at 90% 120%, rgba(255,90,31,0.35), transparent 70%); }
+.footer-head .accent{ font-family:var(--accent-font); font-weight:500; letter-spacing:-0.02em; color:#ff5a1f; }
+.footer-back:hover{ color:#ff5a1f; border-color:#ff5a1f; }
+.ledger-row .k{ text-transform:uppercase; letter-spacing:0.1em; font-size:11px; }
+
+/* ---------- Type layer (generated from each page's font rules) ---------- */
+body{ font-weight:400; }
+.nav-mark{ text-transform:uppercase; letter-spacing:0.08em; }
+.nav-mark .nav-time{ text-transform:uppercase; letter-spacing:0.12em; }
+.nav-links{ text-transform:uppercase; letter-spacing:0.12em; }
+.ledger-label{ text-transform:uppercase; letter-spacing:0.12em; }
+.ledger-resume{ text-transform:uppercase; letter-spacing:0.12em; }
+.ledger-foot{ text-transform:uppercase; letter-spacing:0.12em; }
+.hero-eyebrow{ text-transform:uppercase; letter-spacing:0.1em; }
+.hero h1{ font-weight:300; letter-spacing:-0.035em; }
+.hero-sub{ font-weight:400; font-family:var(--body); }
+.btn{ text-transform:uppercase; letter-spacing:0.1em; }
+.paper-type{ text-transform:uppercase; letter-spacing:0.12em; }
+.paper-date{ text-transform:uppercase; letter-spacing:0.12em; }
+.paper-section-label{ text-transform:uppercase; letter-spacing:0.12em; }
+.paper-link{ text-transform:uppercase; letter-spacing:0.12em; }
+.ref-who{ text-transform:uppercase; letter-spacing:0.12em; }
+.section-head h2{ font-weight:400; letter-spacing:-0.02em; }
+.section-tag{ text-transform:uppercase; letter-spacing:0.12em; }
+.entry-index{ text-transform:uppercase; letter-spacing:0.1em; }
+.entry-heading{ font-weight:400; letter-spacing:-0.02em; }
+.tag{ text-transform:uppercase; letter-spacing:0.1em; }
+.entry-result .num{ font-family:var(--display); font-weight:300; letter-spacing:-0.04em; }
+.entry-result .lbl{ text-transform:uppercase; letter-spacing:0.12em; }
+.entry-readlink{ text-transform:uppercase; letter-spacing:0.12em; }
+.entry-role{ text-transform:uppercase; letter-spacing:0.12em; }
+.entry-meta{ text-transform:uppercase; letter-spacing:0.12em; }
+.about-simple-link{ text-transform:uppercase; letter-spacing:0.1em; }
+.footer-head{ font-weight:300; letter-spacing:-0.035em; }
+.footer-label{ text-transform:uppercase; letter-spacing:0.12em; }
+.footer-bottom{ text-transform:uppercase; letter-spacing:0.12em; }
+.tool-tile .tool-initial{ font-weight:500; letter-spacing:-0.01em; }
+.paper-facts .v{ font-weight:500; letter-spacing:-0.01em; }
+.paper-facts .k{ text-transform:uppercase; letter-spacing:0.12em; }
+html #intro-label{ text-transform:uppercase; letter-spacing:0.12em; }
+html #intro-name{ font-weight:300; letter-spacing:-0.035em; }
+html #intro-sub{ text-transform:uppercase; letter-spacing:0.1em; }
+html #cursor-label{ text-transform:uppercase; letter-spacing:0.12em; }
+.titles-eyebrow{ text-transform:uppercase; letter-spacing:0.12em; }
+.title-link .n{ text-transform:uppercase; letter-spacing:0.12em; }
+.work-head h1{ font-weight:400; letter-spacing:-0.02em; }
+.footer-back{ text-transform:uppercase; letter-spacing:0.1em; }
+.lab-title{ font-weight:300; letter-spacing:-0.035em; }
+.lab-title-tag{ text-transform:uppercase; letter-spacing:0.12em; }
+.manual-title h1{ font-weight:400; letter-spacing:-0.02em; }
+.manual-title .version{ text-transform:uppercase; letter-spacing:0.12em; }
+.manual-label{ text-transform:uppercase; letter-spacing:0.12em; }
+.change-entry .tag{ text-transform:uppercase; letter-spacing:0.12em; }
+.manual-cta-link{ text-transform:uppercase; letter-spacing:0.1em; }
+.toc-back{ text-transform:uppercase; letter-spacing:0.12em; }
+.toc-eyebrow{ text-transform:uppercase; letter-spacing:0.12em; }
+.case-eyebrow{ text-transform:uppercase; letter-spacing:0.1em; }
+.case-head h1{ font-weight:400; letter-spacing:-0.02em; }
+.case-meta div .k{ text-transform:uppercase; letter-spacing:0.12em; }
+.case-section-label{ text-transform:uppercase; letter-spacing:0.12em; }
+.case-section h2{ font-weight:400; letter-spacing:-0.02em; }
+.stat-row .num{ font-family:var(--display); font-weight:300; letter-spacing:-0.04em; }
+.case-col-card .h{ font-weight:500; letter-spacing:-0.01em; }
+.case-col-card .tag-yes{ text-transform:uppercase; letter-spacing:0.12em; }
+.case-col-card .tag-no{ text-transform:uppercase; letter-spacing:0.12em; }
+.flow-card .flow-num{ text-transform:uppercase; letter-spacing:0.12em; }
+.flow-card h3{ font-weight:500; letter-spacing:-0.01em; }
+.flow-card .flow-k{ text-transform:uppercase; letter-spacing:0.12em; }
+.next-project .k{ text-transform:uppercase; letter-spacing:0.12em; }
+.case-actions a{ text-transform:uppercase; letter-spacing:0.1em; }
+.tldr .k{ text-transform:uppercase; letter-spacing:0.12em; }
+.hmw small{ text-transform:uppercase; letter-spacing:0.12em; }
+.compare thead th{ text-transform:uppercase; letter-spacing:0.12em; }
+.principles .h{ font-weight:500; letter-spacing:-0.01em; }
+.dg .t1{ font-weight:500; letter-spacing:-0.01em; }
+.dg .t3{ text-transform:uppercase; letter-spacing:0.12em; }
+.decision .q{ font-weight:500; letter-spacing:-0.01em; }
+.decision .q small{ text-transform:uppercase; letter-spacing:0.12em; }
+.decision dt{ text-transform:uppercase; letter-spacing:0.12em; }
+.details .k{ text-transform:uppercase; letter-spacing:0.12em; }
+.sub-h{ font-weight:500; letter-spacing:-0.01em; }
+.journeys figcaption b{ text-transform:uppercase; letter-spacing:0.12em; }
+.insight-board .k{ text-transform:uppercase; letter-spacing:0.12em; }
+.consider .k{ text-transform:uppercase; letter-spacing:0.12em; }
+.consider .h{ font-weight:500; letter-spacing:-0.01em; }
+.screen-group > .k{ text-transform:uppercase; letter-spacing:0.12em; }
