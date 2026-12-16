@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Tanmay Padekar · Product Designer (preview)</title>
+<meta name="description" content="Tanmay Padekar, product designer working on AI products. MS HCI at RIT.">
+<script>
+  (function(){
+    try{ if(localStorage.getItem('theme')==='light') document.documentElement.setAttribute('data-theme','light'); }catch(e){}
+  })();
+</script>
+<link rel="stylesheet" href="/assets/ds/tokens.css">
+<link rel="stylesheet" href="/assets/ds/bundle.css">
+<style>
+  /* ---------- Page ground: the reference image in dark, dot grid in light ---------- */
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg) url("/assets/img/page-background.webp") center / cover fixed no-repeat; }
+  [data-theme="light"] body{
+    background-image:radial-gradient(circle, rgba(20,20,20,.18) 0 .6px, transparent 1.3px);
+    background-size:30px 30px; background-attachment:fixed;
+  }
+  .ds-nav{ position:sticky; top:0; z-index:50; }
+  main{ padding-bottom:var(--space-section); }
+  section{ scroll-margin-top:calc(var(--layout-nav) + 16px); }
+
+  /* ---------- Hero panel ---------- */
+  .hero{ padding-top:32px; }
+  .hero-panel{
+    border-radius:var(--radius-panel); border:1px solid var(--line);
+    display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:48px; align-items:center;
+    padding:72px 56px 64px;
+  }
+  .hero-panel .hero-title{ font-size:clamp(40px, 5.6vw, 80px); color:var(--fg); margin-top:22px; }
+  .hero-panel .hero-title .hl{ color:var(--signal); }
+  .hero-lead{ margin-top:24px; max-width:52ch; font-size:18px; line-height:1.6; color:var(--text-body); }
+  .hero-lead strong{ color:var(--fg); font-weight:500; }
+  .hero-actions{ margin-top:36px; display:flex; flex-wrap:wrap; gap:12px; }
+
+  /* How I work: node graph, connectors drawn by script from the node boxes */
+  .flow{ position:relative; }
+  .flow-caption{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-muted); margin-bottom:18px; }
+  .flow .node-graph{ height:360px; }
+  .flow .node{ cursor:default; transition:border-color .2s ease, box-shadow .2s ease; }
+  .flow .node:hover{ border-color:var(--signal); }
+
+  /* Status ledger under the panel */
+  .status{
+    margin-top:16px; display:grid; grid-template-columns:repeat(4, minmax(0,1fr));
+    border:1px solid var(--line); border-radius:var(--radius-card); overflow:hidden;
+    background:color-mix(in srgb, var(--surface) 80%, transparent);
+  }
+  .status > div{ padding:16px 20px; border-left:1px solid var(--line); display:flex; flex-direction:column; gap:6px; }
+  .status > div:first-child{ border-left:none; }
+  .status .k{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-muted); }
+  .status .v{ font-size:15px; color:var(--fg); display:flex; align-items:center; gap:8px; }
+  .status .live{ width:7px; height:7px; border-radius:var(--radius-round); background:var(--live); box-shadow:var(--glow-live); }
+
+  /* ---------- Sections ---------- */
+  .block{ padding-top:var(--space-section); }
+  .block .section-head{ padding:0 0 28px; border-bottom:1px solid var(--line); margin-bottom:32px; }
+
+  /* Work: one lead project, then two side by side */
+  .work-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--space-gap); }
+  .work-card{
+    position:relative; display:flex; flex-direction:column; padding:var(--space-card);
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-card);
+    transition:border-color .25s ease, transform .25s ease;
+  }
+  .work-card:hover{ border-color:var(--line-strong); transform:translateY(-3px); }
+  .work-card .entry-visual{ margin:0 0 24px; aspect-ratio:2 / 1; }
+  .work-card .entry-heading{ margin-top:14px; }
+  .work-card .entry-description{ margin-top:12px; }
+  .work-card .entry-result{ margin-top:auto; padding-top:20px; }
+  .work-card .entry-tags{ margin-top:16px; }
+  .work-card .entry-links{ margin-top:22px; }
+  .work-card.is-lead{ grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:40px; align-items:center; }
+  .work-card.is-lead .entry-visual{ margin:0; aspect-ratio:2 / 1; }
+  .work-card.is-lead .entry-result{ margin-top:24px; }
+  /* make the whole card clickable through the heading link */
+  .work-card .entry-heading a::after{ content:''; position:absolute; inset:0; border-radius:inherit; }
+  .work-card .entry-links{ position:relative; z-index:1; }
+
+  .spec-grid .spec .spec-bar{ margin-top:auto; }
+  .stat-row .src{ margin-top:10px; font-size:13px; color:var(--text-body); }
+  .stat-row a.src:hover{ color:var(--signal); }
+
+  .tool-grid{ grid-template-columns:repeat(6, minmax(0,1fr)); }
+  @media (max-width: 860px){ .tool-grid{ grid-template-columns:repeat(4, minmax(0,1fr)); } }
+  @media (max-width: 480px){ .tool-grid{ grid-template-columns:repeat(3, minmax(0,1fr)); } }
+  .entry-index.no-n::before{ content:none; }
+  .tool-tile img{ width:28px; height:28px; object-fit:contain; }
+  .tool-tile.is-mono img{ filter:invert(1); }
+  [data-theme="light"] .tool-tile.is-mono img{ filter:none; }
+
+  .about{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.4fr); gap:48px; align-items:start; }
+  .about p{ color:var(--text-body); font-size:17px; line-height:1.65; max-width:var(--layout-measure); }
+  .about p + p{ margin-top:16px; }
+  .about .lead-line{ font-family:var(--display); font-weight:300; font-size:clamp(26px,2.6vw,34px); line-height:1.25; letter-spacing:-0.02em; color:var(--fg); }
+
+  .ds-footer{ margin-top:var(--space-section); padding-left:0; padding-right:0; }
+  .preview-flag{
+    position:fixed; left:16px; bottom:16px; z-index:60; font-family:var(--mono); font-size:10px; letter-spacing:.12em; text-transform:uppercase;
+    padding:6px 10px; border:1px solid var(--line-strong); border-radius:var(--radius-sharp); background:color-mix(in srgb, var(--bg) 85%, transparent); color:var(--text-muted);
+    backdrop-filter:blur(8px);
+  }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1020px){
+    .hero-panel{ grid-template-columns:1fr; padding:56px 32px 40px; }
+    .status{ grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .status > div:nth-child(3){ border-left:none; }
+    .status > div:nth-child(n+3){ border-top:1px solid var(--line); }
+  }
+  @media (max-width: 860px){
+    .work-grid{ grid-template-columns:1fr; }
+    .work-card.is-lead{ grid-template-columns:1fr; gap:0; }
+    .work-card.is-lead .entry-visual{ margin-bottom:24px; }
+    .stat-row{ grid-template-columns:1fr; }
+    .about{ grid-template-columns:1fr; gap:24px; }
+  }
+  @media (max-width: 720px){
+    :root{ --space-gutter:20px; --space-section:56px; }
+    .hero{ padding-top:16px; }
+    .hero-panel{ padding:40px 20px 32px; }
+    .flow .node-graph{ height:auto; display:flex; flex-direction:column; gap:22px; }
+    .flow .node{ position:relative; left:auto !important; top:auto !important; align-self:flex-start; }
+    .flow .node:nth-child(odd){ margin-left:36px; }
+    .status{ grid-template-columns:1fr; }
+    .status > div{ border-left:none; }
+    .status > div + div{ border-top:1px solid var(--line); }
+  }
+  @media (prefers-reduced-motion: reduce){
+    html{ scroll-behavior:auto; }
+    .work-card, .work-card:hover{ transition:none; transform:none; }
+  }
+</style>
+</head>
+<body>
+
+<nav class="ds-nav"><div class="wrap">
+  <div class="nav-mark"><span class="dot"></span> Tanmay P.</div>
+  <div class="nav-right">
+    <div class="nav-links">
+      <a href="#top" class="active">Home</a>
+      <a href="work.html">Work</a>
+      <a href="lab.html">Lab</a>
+      <a href="about.html">About</a>
+      <a href="/Tanmay_Padekar_Resume_HCI.pdf" download>Resume</a>
+    </div>
+    <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light mode">
+      <svg class="icon-sun" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+      <svg class="icon-moon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</div></nav>
+
+<main id="top">
+
+  <!-- Hero -->
+  <section class="hero"><div class="wrap">
+    <div class="hero-panel backdrop">
+      <div>
+        <div class="hero-eyebrow">AI-forward product designer</div>
+        <h1 class="hero-title">Designing products people understand, <span class="hl">trust</span> and come back to.</h1>
+        <p class="hero-lead">I’m Tanmay, a product designer with 3+ years in industry, now doing an MS in HCI at RIT. I combine <strong>user research, systems thinking and interaction design</strong> to make AI and digital products simpler to use, and I measure whether they work.</p>
+        <div class="hero-actions">
+          <a href="#work" class="btn btn-fill">See selected work ↓</a>
+          <a href="/Tanmay_Padekar_Resume_HCI.pdf" download class="btn btn-ghost">Download résumé</a>
+        </div>
+      </div>
+
+      <div class="flow">
+        <div class="flow-caption">How I work</div>
+        <p class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">My process runs from research to synthesis, prototyping, testing with users, and shipping and measuring the result.</p>
+        <div class="node-graph" id="flow" aria-hidden="true">
+          <svg class="links"></svg>
+          <div class="node" style="left:0;top:0"><i></i><i></i><i></i><i></i><span class="icon-tile is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>Research</div>
+          <div class="node" style="left:46%;top:74px"><i></i><i></i><i></i><i></i><span class="icon-tile is-magenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span>Synthesis</div>
+          <div class="node is-active" style="left:8%;top:148px"><i></i><i></i><i></i><i></i><span class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>Prototype</div>
+          <div class="node" style="left:50%;top:222px"><i></i><i></i><i></i><i></i><span class="icon-tile is-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span>Test with users</div>
+          <div class="node" style="left:14%;top:296px"><i></i><i></i><i></i><i></i><span class="icon-tile is-electric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Ship &amp; measure</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="status" aria-label="At a glance">
+      <div><span class="k">Available</span><span class="v"><span class="live" aria-hidden="true"></span>Full-time, Summer ’27</span></div>
+      <div><span class="k">Focus</span><span class="v">AI products</span></div>
+      <div><span class="k">Now</span><span class="v">MS HCI, RIT</span></div>
+      <div><span class="k">Based in</span><span class="v">Rochester, NY</span></div>
+    </div>
+  </div></section>
+
+  <!-- Selected work -->
+  <section class="block" id="work"><div class="wrap">
+    <div class="section-head"><h2>Selected work</h2><span class="section-tag">03 case studies / 01 concept</span></div>
+
+    <div class="work-grid">
+      <article class="work-card is-lead">
+        <div class="entry-visual"><img src="assets/img/mycourses-redesigned-dashboard-shown-on-an-408a4d.webp" alt="MyCourses redesigned dashboard on an iMac, with the In-Class mode toggle, weekly content and work-to-do panel"></div>
+        <div>
+          <div class="entry-index">001 <span class="stat">Case study</span></div>
+          <h3 class="entry-heading"><a href="mycourses.html">MyCourses: a calmer course dashboard with an AI assistant that shows what’s due</a></h3>
+          <p class="entry-description">Deadlines and submission status were buried behind clutter. I redesigned the dashboard around a clearer hierarchy and added an assistant that surfaces what’s due, submitted and needs action.</p>
+          <div class="entry-result">
+            <div><div class="num">1.75×</div><div class="lbl">faster submission</div></div>
+            <div><div class="num">91%</div><div class="lbl">clearer status</div></div>
+          </div>
+          <div class="entry-links"><a href="mycourses.html" class="entry-readlink">Read the case study →</a></div>
+        </div>
+      </article>
+
+      <article class="work-card">
+        <div class="entry-visual"><img src="assets/img/underscore-thumbnail.webp" alt="Underscore now-playing screen on an iPhone, with cards for the next scene and AI chapter mapping"></div>
+        <div class="entry-index">002 <span class="stat">Working prototype</span></div>
+        <h3 class="entry-heading"><a href="underscore.html">Underscore: background music that follows the scene you’re reading</a></h3>
+        <p class="entry-description">Pick your book and chapter, and the soundtrack changes with each scene while you read on paper or Kindle.</p>
+        <div class="entry-result">
+          <div><div class="num">4 days</div><div class="lbl">idea to prototype</div></div>
+          <div><div class="num">9</div><div class="lbl">screens designed</div></div>
+        </div>
+        <div class="entry-links">
+          <a href="underscore.html" class="entry-readlink">Read the case study →</a>
+          <a href="underscore/" class="entry-readlink" target="_blank" rel="noopener">Try the prototype ↗</a>
+        </div>
+      </article>
+
+      <article class="work-card">
+        <div class="entry-visual"><img src="assets/img/tiger-track-app-screenshot-1d949c.webp" alt="Tiger Track home screen on an iPhone held in one hand, showing Dining Dollars and Tiger Bucks balances"></div>
+        <div class="entry-index">003 <span class="stat">Case study</span></div>
+        <h3 class="entry-heading"><a href="tigertrack.html">Tiger Track: making on-campus spending easy to follow</a></h3>
+        <p class="entry-description">RIT students couldn’t see where their money went. Real-time balances, clear transactions and low-balance alerts fixed that.</p>
+        <div class="entry-result">
+          <div><div class="num">30%</div><div class="lbl">adoption in 3 months</div></div>
+          <div><div class="num">60%</div><div class="lbl">faster expense tracking</div></div>
+        </div>
+        <div class="entry-links"><a href="tigertrack.html" class="entry-readlink">Read the case study →</a></div>
+      </article>
+    </div>
+  </div></section>
+
+  <!-- Concepts and research -->
+  <section class="block" id="lab"><div class="wrap">
+    <div class="section-head"><h2>Concepts &amp; research</h2><span class="section-tag">side projects / coursework</span></div>
+    <div class="feature-grid">
+      <div class="feature-card">
+        <div class="feature-art">
+          <svg viewBox="0 0 320 160" aria-hidden="true">
+            <circle class="ln" cx="160" cy="80" r="56"/><circle class="ln-dash" cx="160" cy="80" r="30"/>
+            <path class="ln" d="M104 80h112M160 24v112"/><path class="ln-dash" d="M120 44l80 72M200 44l-80 72"/>
+            <rect class="sq" x="196" y="50" width="7" height="7"/><rect class="sq" x="128" y="104" width="5" height="5"/>
+          </svg>
+        </div>
+        <div class="entry-index">004 <span class="stat">Concept</span></div>
+        <div class="card-title">StarPath: an AR guide to the night sky for beginners and experts</div>
+        <p>Real-time celestial events, an AR sky map you point your phone at, and a community astrophotography gallery in one app.</p>
+        <span class="entry-readlink is-soon">Case study coming soon</span>
+      </div>
+      <div class="feature-card">
+        <div class="feature-art">
+          <svg viewBox="31 -29 333 172" aria-hidden="true"><polygon class="ln" points="118.0,29.0 171.7,60.0 98.9,102.0 45.3,71.0"/><polyline class="ln" points="171.7,60.0 171.7,67.0 98.9,109.0 45.3,78.0 45.3,71.0"/><polyline class="ln" points="112.8,42.0 149.2,63.0"/><polyline class="ln" points="102.4,48.0 130.1,64.0"/><polyline class="ln" points="92.0,54.0 128.4,75.0"/><polyline class="ln" points="81.6,60.0 109.3,76.0"/><polygon class="ln" points="262.0,48.0 341.7,94.0 288.0,125.0 208.3,79.0"/><polyline class="ln" points="341.7,94.0 341.7,98.0 288.0,129.0 208.3,83.0 208.3,79.0"/><polygon class="ln" points="262.0,48.0 341.7,94.0 350.3,31.0 270.7,-15.0"/><polyline class="ln" points="280.2,10.9 328.7,38.9"/><polyline class="ln" points="278.5,23.5 316.6,45.5"/><rect class="sq" x="158" y="52" width="7" height="7"/></svg>
+        </div>
+        <div class="entry-index no-n">Fall 2024 <span class="stat">Experimental study</span></div>
+        <div class="card-title">Does note-taking on paper help you remember more?</div>
+        <p>Paper vs. paperless notes during a lecture, then a quiz. With 8 participants the score difference wasn’t significant (p = 0.18): both worked equally well.</p>
+        <span class="entry-readlink is-soon">Write-up coming soon</span>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- Process -->
+  <section class="block" id="process"><div class="wrap">
+    <div class="section-head"><h2>How I work</h2><span class="section-tag">research → design → measure</span></div>
+    <div class="spec-grid">
+      <div class="spec">
+        <span class="icon-tile is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
+        <div class="spec-title">Find the real problem</div>
+        <p class="spec-text">Interviews, usability sessions and the numbers, before any screens. The brief is a starting point, not the answer.</p>
+      </div>
+      <div class="spec">
+        <span class="icon-tile is-magenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>
+        <div class="spec-title">Prototype to learn</div>
+        <p class="spec-text">Clickable flows early and often, and working prototypes when the idea needs real content or AI behaviour to judge.</p>
+        <div class="spec-bar"></div>
+      </div>
+      <div class="spec">
+        <span class="icon-tile is-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
+        <div class="spec-title">Measure the result</div>
+        <p class="spec-text">Every project ends with a number: time saved, errors avoided, people who kept using it.</p>
+      </div>
+    </div>
+  </div></section>
+
+  <!-- Results -->
+  <section class="block" id="results"><div class="wrap">
+    <div class="section-head"><h2>Results</h2><span class="section-tag">measured, not estimated</span></div>
+    <div class="stat-row">
+      <div><div class="num">30%</div><div class="lbl">of students adopted Tiger Track within 3 months</div><a class="src" href="tigertrack.html">Tiger Track →</a></div>
+      <div><div class="num">1.75×</div><div class="lbl">faster assignment submission in MyCourses</div><a class="src" href="mycourses.html">MyCourses →</a></div>
+      <div><div class="num">4 days</div><div class="lbl">from idea to a working Underscore prototype</div><a class="src" href="underscore.html">Underscore →</a></div>
+    </div>
+  </div></section>
+
+  <!-- Tools -->
+  <section class="block" id="tools"><div class="wrap">
+    <div class="section-head"><h2>Tools</h2><span class="section-tag">design, research &amp; AI</span></div>
+    <div class="tool-grid">
+      <div class="tool-tile"><img src="assets/icons/tools/figma.svg" alt=""><span class="tool-name">Figma</span></div>
+      <div class="tool-tile is-mono"><img src="assets/icons/tools/framer.svg" alt=""><span class="tool-name">Framer</span></div>
+      <div class="tool-tile"><span class="tool-initial">P</span><span class="tool-name">ProtoPie</span></div>
+      <div class="tool-tile is-mono"><img src="assets/icons/tools/maze.svg" alt=""><span class="tool-name">Maze</span></div>
+      <div class="tool-tile is-mono"><img src="assets/icons/tools/dovetail.svg" alt=""><span class="tool-name">Dovetail</span></div>
+      <div class="tool-tile"><img src="assets/icons/tools/miro.svg" alt=""><span class="tool-name">Miro</span></div>
+      <div class="tool-tile"><img src="assets/icons/tools/hotjar.svg" alt=""><span class="tool-name">Hotjar</span></div>
+      <div class="tool-tile"><img src="assets/icons/tools/claude.svg" alt=""><span class="tool-name">Claude</span></div>
+      <div class="tool-tile is-mono"><img src="assets/icons/tools/cursor.svg" alt=""><span class="tool-name">Cursor</span></div>
+      <div class="tool-tile is-mono"><img src="assets/icons/tools/v0.svg" alt=""><span class="tool-name">v0</span></div>
+      <div class="tool-tile"><img src="assets/icons/tools/lovable.svg" alt=""><span class="tool-name">Lovable</span></div>
+      <div class="tool-tile"><img src="assets/icons/tools/webflow.svg" alt=""><span class="tool-name">Webflow</span></div>
+    </div>
+  </div></section>
+
+  <!-- About -->
+  <section class="block" id="about"><div class="wrap">
+    <div class="section-head"><h2>Beyond the work</h2><span class="section-tag">about</span></div>
+    <div class="about">
+      <p class="lead-line">Great design isn’t about making technology look impressive. It’s about making it useful to the people who use it.</p>
+      <div>
+        <p>I’m Tanmay, a product designer curious about people, fascinated by AI, and driven by making technology feel more human. My journey started in Pune, India, and led me to RIT, where I work across UX research, human-centred design and AI-powered experiences.</p>
+        <p>When I’m not designing, you’ll probably find me chasing a sunrise summit or looking for my next adventure.</p>
+        <div class="entry-links" style="margin-top:20px"><a href="about.html" class="entry-readlink">More about me →</a></div>
+      </div>
+    </div>
+  </div></section>
+</main>
+
+<footer class="ds-footer" id="contact"><div class="wrap">
+  <h2 class="footer-head">Let’s build <span class="accent">something</span> together.</h2>
+  <a href="mailto:tp1035@g.rit.edu" class="footer-back">Email me →</a>
+  <a href="https://www.linkedin.com/in/tanmay-padekar-46562b17a" target="_blank" rel="noopener" class="footer-back">LinkedIn ↗</a>
+  <a href="/Tanmay_Padekar_Resume_HCI.pdf" download class="footer-back">Résumé ↓</a>
+  <div class="footer-bottom"><span>© 2026 Tanmay Padekar</span><span>Designed &amp; built from scratch</span></div>
+</div></footer>
+
+<div class="preview-flag">Homepage preview</div>
+
+<script>
+  // Theme toggle: dark by default, light saved under "theme"
+  (function(){
+    var root=document.documentElement, btn=document.getElementById('theme-toggle');
+    function sync(){ var light=root.getAttribute('data-theme')==='light'; btn.setAttribute('aria-label', light?'Switch to dark mode':'Switch to light mode'); }
+    sync();
+    btn.addEventListener('click', function(){
+      var light=root.getAttribute('data-theme')!=='light';
+      if(light) root.setAttribute('data-theme','light'); else root.removeAttribute('data-theme');
+      try{ localStorage.setItem('theme', light?'light':'dark'); }catch(e){}
+      sync(); drawFlow();
+    });
+  })();
+
+  // Connect the flow nodes with right-angled dashed links
+  function drawFlow(){
+    var g=document.getElementById('flow'); if(!g) return;
+    var svg=g.querySelector('svg.links'), nodes=[].slice.call(g.querySelectorAll('.node'));
+    var box=g.getBoundingClientRect(), d='';
+    for(var i=0;i<nodes.length-1;i++){
+      var a=nodes[i].getBoundingClientRect(), b=nodes[i+1].getBoundingClientRect();
+      var ax=Math.round(a.left-box.left+Math.min(28, a.width/2)), ay=Math.round(a.bottom-box.top);
+      var bx=Math.round(b.left-box.left+Math.min(28, b.width/2)), by=Math.round(b.top-box.top);
+      var my=Math.round((ay+by)/2);
+      d+='<path class="link" d="M'+ax+' '+ay+' V'+my+' H'+bx+' V'+by+'"/>';
+    }
+    svg.innerHTML=d;
+  }
+  window.addEventListener('load', drawFlow);
+  window.addEventListener('resize', drawFlow);
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawFlow);
+</script>
+</body>
+</html>
