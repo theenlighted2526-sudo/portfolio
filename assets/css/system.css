@@ -128,6 +128,11 @@ body{ background:var(--paper); }
   background-position:15px 15px, 0 0, 0 0, 0 0, 0 0, 0 0;
   background-repeat:repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
 }
+/* Dark theme: the reference image itself, stretched to cover the viewport. */
+[data-theme="dark"] #backdrop{
+  background-image:url("../img/page-background.webp");
+  background-size:cover; background-position:center; background-repeat:no-repeat;
+}
 /* ---------- Background glows: iridescent, not orange ----------
    Sky, peach and pink from the holo gradient, low and soft on the ground.
    Replaces the orange blooms on the homepage and in the footer. */
