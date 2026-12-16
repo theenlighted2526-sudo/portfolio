@@ -42,6 +42,39 @@
   .hg-main > :not(.hc){ position:relative; z-index:2; }
   .hc{ position:absolute; pointer-events:none; }
   .hg-main .hl{ white-space:nowrap; }
+  /* typing line: always its own line, height held so nothing below moves */
+  .type-line{ display:block; min-height:1.08em; white-space:nowrap; }
+  .type-line .hl{ display:inline-block; padding-bottom:.06em; vertical-align:top; }
+  .type-line .caret{ display:inline-block; width:3px; height:.86em; margin-left:4px; vertical-align:-.04em; background:var(--holo);
+    border-radius:1px; box-shadow:0 0 10px rgba(247,166,200,.45); animation:caretBlink .9s steps(1) infinite; }
+  @keyframes caretBlink{ 50%{ opacity:0; } }
+  .hero-copy{ max-width:900px !important; }
+  .hg-main .hero-title{ font-size:clamp(34px, 7.4cqi, 76px) !important; }
+
+  /* ---------- Figma-style rulers, in the new look ---------- */
+  :root{ --rl:20px; }
+  @media (hover:hover) and (min-width:721px){
+    body{ padding-left:var(--rl); padding-top:var(--rl); }
+    .ds-nav{ top:var(--rl) !important; }
+    .preview-flag{ left:calc(var(--rl) + 16px) !important; }
+  }
+  .rl{ position:fixed; z-index:900; pointer-events:none; background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(10px); }
+  .rl-h{ top:0; left:0; right:0; height:var(--rl); border-bottom:1px solid var(--line); }
+  .rl-v{ top:0; left:0; bottom:0; width:var(--rl); border-right:1px solid var(--line); }
+  .rl-c{ top:0; left:0; width:var(--rl); height:var(--rl); z-index:901; border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .rl-c::after{ content:''; position:absolute; inset:6px; border-radius:50%; background:var(--holo); opacity:.85; }
+  .rl canvas{ display:block; }
+  .rl-x, .rl-y{ position:fixed; z-index:899; pointer-events:none; opacity:0; transition:opacity .2s ease; }
+  .rl-x{ top:var(--rl); bottom:0; width:1px; background:linear-gradient(180deg, var(--holo-sky), var(--holo-peach) 50%, var(--holo-pink)); }
+  .rl-y{ left:var(--rl); right:0; height:1px; background:linear-gradient(90deg, var(--holo-sky), var(--holo-peach) 50%, var(--holo-pink)); }
+  .rl-b{ position:fixed; z-index:902; pointer-events:none; opacity:0; transition:opacity .15s ease; white-space:nowrap;
+    font:500 8.5px/1 var(--mono); letter-spacing:.04em; padding:3px 4px 2px; border-radius:2px; color:#141414; background:var(--holo); }
+  .rl-bx{ top:4px; transform:translateX(-50%); }
+  .rl-by{ left:2px; transform:translateY(-50%) rotate(-90deg); }
+  .rulers-on .rl-x, .rulers-on .rl-y{ opacity:.35; }
+  [data-theme="light"] .rulers-on .rl-x, [data-theme="light"] .rulers-on .rl-y{ opacity:.7; }
+  .rulers-on .rl-b{ opacity:1; }
+  @media (hover:none), (max-width:720px){ .rl, .rl-x, .rl-y, .rl-b{ display:none; } }
   .hero-lead{ margin-top:24px; max-width:56ch; font-size:18px; line-height:1.6; color:var(--text-body); }
   .hero-lead strong{ color:var(--fg); font-weight:500; }
   .hero-actions{ margin-top:36px; display:flex; flex-wrap:wrap; gap:12px; }
@@ -217,6 +250,11 @@
 </style>
 </head>
 <body>
+<div class="rl rl-c" aria-hidden="true"></div>
+<div class="rl rl-h" aria-hidden="true"><canvas></canvas></div>
+<div class="rl rl-v" aria-hidden="true"><canvas></canvas></div>
+<div class="rl-x" aria-hidden="true"></div><div class="rl-y" aria-hidden="true"></div>
+<div class="rl-b rl-bx" aria-hidden="true"></div><div class="rl-b rl-by" aria-hidden="true"></div>
 
 <nav class="ds-nav"><div class="wrap">
   <div class="nav-mark"><span class="dot"></span> Tanmay P.</div>
@@ -243,7 +281,7 @@
       <div class="hg-main" id="canvas">
         <div class="hero-copy">
         <div class="hero-eyebrow">AI-forward product designer</div>
-        <h1 class="hero-title">Designing products people understand, <span class="hl">trust</span> and come back to.</h1>
+        <h1 class="hero-title">Designing products people understand, trust, and <span class="type-line"><span class="hl" id="rotator">come back to.</span><span class="caret" aria-hidden="true"></span></span></h1>
         <p class="hero-lead">I’m Tanmay, a product designer with 3+ years in industry, now doing an MS in HCI at RIT. I combine <strong>user research, systems thinking and interaction design</strong> to make AI and digital products simpler to use, and I measure whether they work.</p>
         <div class="hero-actions">
           <a href="#work" class="btn btn-fill">See selected work ↓</a>
@@ -411,6 +449,66 @@
       sync(); window.dispatchEvent(new Event('resize'));
     });
   })();
+
+  // Hero: the last phrase types itself, deletes and moves on to the next
+  {
+    const el=document.getElementById('rotator');
+    const words=['come back to.','recommend.','rely on.','choose.','remember.'];
+    if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      let w=0,c=words[0].length,del=true;
+      const tick=()=>{
+        const word=words[w];
+        if(del){ c--; el.textContent=word.slice(0,c)||'\u200b';
+          if(c===0){ del=false; w=(w+1)%words.length; return setTimeout(tick,300); }
+          return setTimeout(tick,28); }
+        c++; el.textContent=words[w].slice(0,c);
+        if(c===words[w].length){ del=true; return setTimeout(tick,1600); }
+        setTimeout(tick,55+Math.random()*35);
+      };
+      setTimeout(tick,2200);
+    }
+  }
+
+  // Figma-style rulers: ticks sweep in on load, then follow scroll and the cursor
+  {
+    const H=document.querySelector('.rl-h canvas'), V=document.querySelector('.rl-v canvas');
+    const bx=document.querySelector('.rl-bx'), by=document.querySelector('.rl-by');
+    const lx=document.querySelector('.rl-x'), ly=document.querySelector('.rl-y');
+    const RL=20; let grow=0;
+    const draw=(cv,dir,off)=>{
+      if(!cv.offsetParent && getComputedStyle(cv.parentNode).display==='none') return;
+      const dpr=devicePixelRatio||1, w=dir==='h'?innerWidth:RL, h=dir==='h'?RL:innerHeight;
+      cv.width=w*dpr; cv.height=h*dpr; cv.style.width=w+'px'; cv.style.height=h+'px';
+      const ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0);
+      const light=document.documentElement.getAttribute('data-theme')==='light', ink=light?'20,20,20':'255,255,255';
+      ctx.font='500 8px '+(getComputedStyle(document.documentElement).getPropertyValue('--mono')||'monospace'); ctx.lineWidth=1;
+      const len=(dir==='h'?w:h)*grow, start=Math.floor(off/10)*10;
+      for(let px=start; px<start+len+10; px+=10){
+        const pos=Math.round(px-off+RL)+.5; if(pos<RL||pos>len) continue;
+        const maj=px%100===0, t=maj?9:px%50===0?6:3;
+        ctx.strokeStyle=`rgba(${ink},${maj?.38:.22})`; ctx.beginPath();
+        if(dir==='h'){ ctx.moveTo(pos,RL); ctx.lineTo(pos,RL-t); } else { ctx.moveTo(RL,pos); ctx.lineTo(RL-t,pos); }
+        ctx.stroke();
+        if(maj&&px>0){ ctx.fillStyle=`rgba(${ink},.45)`; ctx.save();
+          if(dir==='h') ctx.fillText(px,pos+3,RL-10); else { ctx.translate(RL-10,pos-3); ctx.rotate(-Math.PI/2); ctx.fillText(px,0,0); }
+          ctx.restore(); }
+      }
+    };
+    const redraw=()=>{ draw(H,'h',scrollX); draw(V,'v',scrollY); };
+    const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches, t0=performance.now();
+    const intro=now=>{ const k=Math.min(1,(now-t0)/1100); grow=1-Math.pow(1-k,3); redraw(); if(k<1) requestAnimationFrame(intro); };
+    if(reduce){ grow=1; redraw(); } else requestAnimationFrame(intro);
+    addEventListener('scroll',redraw,{passive:true});
+    addEventListener('resize',redraw,{passive:true});
+    document.addEventListener('mousemove',e=>{
+      const x=e.clientX, y=e.clientY;
+      lx.style.left=x+'px'; ly.style.top=y+'px';
+      bx.style.left=x+'px'; bx.textContent=Math.round(x+scrollX-RL);
+      by.style.top=y+'px'; by.textContent=Math.round(y+scrollY-RL);
+      document.body.classList.add('rulers-on');
+    },{passive:true});
+    document.documentElement.addEventListener('mouseleave',()=>document.body.classList.remove('rulers-on'));
+  }
 
   // How I work: build the isometric stack, then light one layer at a time
   {
