@@ -126,6 +126,31 @@
     backdrop-filter:blur(8px);
   }
 
+  /* ---------- One continuous frame: panels stacked, cells split by hairlines ---------- */
+  .panel{ border:1px solid var(--line); border-top:none; background:color-mix(in srgb, var(--bg) 55%, transparent); }
+  .panel.is-first{ border-top:1px solid var(--line); }
+  .block{ padding-top:0; }
+  .block .panel > .section-head{ padding:40px 40px 32px; margin:0; border-bottom:1px solid var(--line); }
+  .cells-wrap{ overflow:hidden; }
+  .cells{ margin:-1px 0 0 -1px; gap:0 !important; }
+  .cells > *{ border:0 !important; border-left:1px solid var(--line) !important; border-top:1px solid var(--line) !important;
+    border-radius:0 !important; background:transparent !important; box-shadow:none !important; transform:none !important; }
+  .cells > .work-card, .cells > .feature-card{ padding:40px; transition:background-color .25s ease; }
+  .cells > .work-card:hover, .cells > .feature-card:hover{ background:var(--wash) !important; }
+  .cells > .stat-row-cell, .stat-row.cells > div{ padding:36px 40px; }
+  .tool-grid.cells > .tool-tile{ padding:26px 12px; }
+  .tool-grid.cells > .tool-tile:hover{ background:var(--wash) !important; }
+  .about.cells{ gap:0; }
+  .about.cells > *{ padding:40px; }
+  .ds-footer .wrap > *{ margin-left:41px; margin-right:41px; }
+  @media (max-width: 720px){ .ds-footer .wrap > *{ margin-left:0; margin-right:0; } }
+  .work-card.is-lead{ gap:48px; }
+  @media (max-width: 720px){
+    .block .panel > .section-head{ padding:28px 20px 22px; }
+    .cells > .work-card, .cells > .feature-card, .stat-row.cells > div, .about.cells > *{ padding:24px 20px; }
+    .work-card .entry-result{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  }
+
   /* ---------- Responsive ---------- */
   @media (max-width: 1020px){
     .hero-grid{ grid-template-columns:1fr; }
@@ -186,7 +211,7 @@
 
   <!-- Hero -->
   <section class="hero"><div class="wrap">
-    <div class="hero-grid frame">
+    <div class="hero-grid panel is-first">
       <div class="hg-main">
         <div class="hero-eyebrow">AI-forward product designer</div>
         <h1 class="hero-title">Designing products people understand, <span class="hl">trust</span> and come back to.</h1>
@@ -205,10 +230,11 @@
     </div>
   </div></section>
   <!-- Selected work -->
-  <section class="block" id="work"><div class="wrap">
+  <section class="block" id="work"><div class="wrap"><div class="panel">
     <div class="section-head"><h2>Selected work</h2><span class="section-tag">03 case studies / 01 concept</span></div>
+    <div class="cells-wrap">
 
-    <div class="work-grid">
+    <div class="work-grid cells">
       <article class="work-card is-lead">
         <div class="entry-visual"><img src="assets/img/mycourses-redesigned-dashboard-shown-on-an-408a4d.webp" alt="MyCourses redesigned dashboard on an iMac, with the In-Class mode toggle, weekly content and work-to-do panel"></div>
         <div>
@@ -250,17 +276,19 @@
         <div class="entry-links"><a href="tigertrack.html" class="entry-readlink">Read the case study →</a></div>
       </article>
     </div>
-  </div></section>
+    </div>
+  </div></div></section>
 
   <!-- Process -->
-  <section class="block" id="process"><div class="wrap">
+  <section class="block" id="process"><div class="wrap"><div class="panel">
     <div class="section-head"><h2>How I work</h2><span class="section-tag">four layers, one product</span></div>
-    <div class="stack frame" id="stack"></div>
-  </div></section>
+    <div class="stack" id="stack"></div>
+  </div></div></section>
   <!-- Concepts and research -->
-  <section class="block" id="lab"><div class="wrap">
+  <section class="block" id="lab"><div class="wrap"><div class="panel">
     <div class="section-head"><h2>Concepts &amp; research</h2><span class="section-tag">side projects / coursework</span></div>
-    <div class="feature-grid">
+    <div class="cells-wrap">
+    <div class="feature-grid cells">
       <div class="feature-card">
         <div class="feature-art">
           <svg viewBox="0 0 320 160" aria-hidden="true">
@@ -284,22 +312,26 @@
         <span class="entry-readlink is-soon">Write-up coming soon</span>
       </div>
     </div>
-  </div></section>
+    </div>
+  </div></div></section>
 
   <!-- Results -->
-  <section class="block" id="results"><div class="wrap">
+  <section class="block" id="results"><div class="wrap"><div class="panel">
     <div class="section-head"><h2>Results</h2><span class="section-tag">measured, not estimated</span></div>
-    <div class="stat-row">
+    <div class="cells-wrap">
+    <div class="stat-row cells">
       <div><div class="num">30%</div><div class="lbl">of students adopted Tiger Track within 3 months</div><a class="src" href="tigertrack.html">Tiger Track →</a></div>
       <div><div class="num">1.75×</div><div class="lbl">faster assignment submission in MyCourses</div><a class="src" href="mycourses.html">MyCourses →</a></div>
       <div><div class="num">4 days</div><div class="lbl">from idea to a working Underscore prototype</div><a class="src" href="underscore.html">Underscore →</a></div>
     </div>
-  </div></section>
+    </div>
+  </div></div></section>
 
   <!-- Tools -->
-  <section class="block" id="tools"><div class="wrap">
+  <section class="block" id="tools"><div class="wrap"><div class="panel">
     <div class="section-head"><h2>Tools</h2><span class="section-tag">design, research &amp; AI</span></div>
-    <div class="tool-grid">
+    <div class="cells-wrap">
+    <div class="tool-grid cells">
       <div class="tool-tile"><img src="assets/icons/tools/figma.svg" alt=""><span class="tool-name">Figma</span></div>
       <div class="tool-tile is-mono"><img src="assets/icons/tools/framer.svg" alt=""><span class="tool-name">Framer</span></div>
       <div class="tool-tile"><span class="tool-initial">P</span><span class="tool-name">ProtoPie</span></div>
@@ -313,12 +345,14 @@
       <div class="tool-tile"><img src="assets/icons/tools/lovable.svg" alt=""><span class="tool-name">Lovable</span></div>
       <div class="tool-tile"><img src="assets/icons/tools/webflow.svg" alt=""><span class="tool-name">Webflow</span></div>
     </div>
-  </div></section>
+    </div>
+  </div></div></section>
 
   <!-- About -->
-  <section class="block" id="about"><div class="wrap">
+  <section class="block" id="about"><div class="wrap"><div class="panel">
     <div class="section-head"><h2>Beyond the work</h2><span class="section-tag">about</span></div>
-    <div class="about">
+    <div class="cells-wrap">
+    <div class="about cells">
       <p class="lead-line">Great design isn’t about making technology look impressive. It’s about making it useful to the people who use it.</p>
       <div>
         <p>I’m Tanmay, a product designer curious about people, fascinated by AI, and driven by making technology feel more human. My journey started in Pune, India, and led me to RIT, where I work across UX research, human-centred design and AI-powered experiences.</p>
@@ -326,7 +360,8 @@
         <div class="entry-links" style="margin-top:20px"><a href="about.html" class="entry-readlink">More about me →</a></div>
       </div>
     </div>
-  </div></section>
+    </div>
+  </div></div></section>
 </main>
 
 <footer class="ds-footer" id="contact"><div class="wrap">
