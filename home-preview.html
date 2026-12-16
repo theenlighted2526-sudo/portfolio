@@ -22,6 +22,9 @@
     background-size:30px 30px; background-attachment:fixed;
   }
   .ds-nav{ position:sticky; top:0; z-index:50; }
+  /* a wider frame: more room on large screens, slimmer side gutters on laptops */
+  :root{ --layout-max:1440px; }
+  @media (min-width: 1021px){ :root{ --space-gutter:20px; } }
   main{ padding-bottom:var(--space-section); }
   section{ scroll-margin-top:calc(var(--layout-nav) + 16px); }
 
