@@ -1389,6 +1389,7 @@
   @media (max-width: 560px){ .paper-facts{ grid-template-columns: 1fr 1fr; } }
 </style>
 <link rel="stylesheet" href="/assets/css/system.css">
+<link rel="stylesheet" href="/assets/css/home.css">
 </head>
 <body>
 <div id="bg-gradient" aria-hidden="true"><div class="bloom bloom-a"></div><div class="bloom bloom-b"></div></div>
@@ -1802,32 +1803,11 @@
 })();
 </script>
 
-<div class="stage">
-
-  <!-- LEDGER -->
-  <aside class="ledger">
-    <div>
-      <div class="ledger-block">
-        <div class="ledger-label"><span class="bar"></span>Status</div>
-        <div class="ledger-row"><span class="k">Focus</span><span class="v">AI products</span></div>
-        <div class="ledger-row"><span class="k">Experience</span><span class="v">3+ yrs · industry</span></div>
-        <div class="ledger-row"><span class="k">Now</span><span class="v">MS HCI, RIT</span></div>
-        <div class="ledger-row"><span class="k">Based in</span><span class="v">Rochester, NY</span></div>
-        <div class="ledger-row"><span class="k">Available</span><span class="v open">Open — Summer '27</span></div>
-      </div>
-    </div>
-
-    <div class="ledger-foot">
-      <a href="/Tanmay_Padekar_Resume_HCI.pdf" download class="ledger-resume">↓ Download Résumé (PDF)</a><br>
-      LAST UPDATED<br>
-      Oct 7 2026<br><br>
-      Case studies reviewed under NDA on request.
-    </div>
-  </aside>
+<div class="stage stage--full">
 
   <!-- MAIN -->
   <main>
-    <section class="hero" id="top">
+    <section class="hero home-hero" id="top">
       <div class="hero-eyebrow">AI-Forward Product Designer</div>
 
       <h1>
@@ -1844,116 +1824,95 @@
         <a href="#work" class="btn btn-fill">Read Case Studies</a>
         <a href="/Tanmay_Padekar_Resume_HCI.pdf" download class="btn btn-ghost">Download Résumé</a>
       </div>
+      <ul class="hero-status" aria-label="At a glance">
+        <li class="is-open"><span class="dot" aria-hidden="true"></span>Open to full-time roles, Summer '27</li>
+        <li>Focus: AI products</li>
+        <li>Rochester, NY</li>
+      </ul>
     </section>
 
     <div class="section-head" id="work">
       <h2>Selected Work</h2>
-      <span class="section-tag">04 projects / 02 case studies</span>
+      <span class="section-tag">03 case studies / 01 concept</span>
     </div>
 
-    <section class="log">
-      <article class="entry" id="proj-mycourses">
-        <div class="entry-index">001</div>
-        <h3 class="entry-heading">MyCourses: a calmer course dashboard with an AI assistant that shows what’s due</h3>
-        <div class="entry-tags">
-          <span class="tag">UX Research</span>
-          <span class="tag">Interface Design</span>
-          <span class="tag">Information Architecture</span>
-          <span class="tag">Usability Testing</span>
+    <section class="showcase">
+      <article class="show" id="proj-mycourses">
+        <a class="show-media" href="mycourses.html" tabindex="-1" aria-hidden="true">
+          <img src="assets/img/mycourses-redesigned-dashboard-shown-on-an-408a4d.webp" alt="">
+        </a>
+        <div class="show-text">
+          <div class="show-index">001 <span>Case study · Web</span></div>
+          <h3 class="show-title"><a href="mycourses.html">MyCourses</a></h3>
+          <p class="show-problem">Deadlines and submission status were buried behind clutter. I redesigned the course dashboard and added an AI assistant that shows what’s due.</p>
+          <div class="show-role"><span class="k">Role</span>UX research, interface design, usability testing</div>
+          <div class="show-stats">
+            <div class="show-stat is-main"><div class="num">1.75×</div><div class="lbl">faster submission time</div></div>
+            <div class="show-stat"><div class="num">91%</div><div class="lbl">clearer submission status</div></div>
+          </div>
+          <div class="show-links"><a href="mycourses.html" class="entry-readlink">Read the case study →</a></div>
         </div>
-        <div class="entry-visual">
-          <img src="assets/img/mycourses-redesigned-dashboard-shown-on-an-408a4d.webp" alt="MyCourses redesigned dashboard, shown on an iMac display, with the In-Class mode toggle, weekly content, and work-to-do panel visible">
-        </div>
-        <div class="entry-body">
-          <div class="entry-main">
-            <div class="entry-desc-row">
-              <p class="entry-description">MyCourses buried deadlines and submission status behind clutter. I redesigned the dashboard around a clearer hierarchy and built in an AI assistant that surfaces what's due, submitted, and needs action — giving students daily clarity instead of last-minute scrambling.</p>
-            </div>
-            <div class="entry-result">
-              <div><div class="num">1.75×</div><div class="lbl">faster submission time</div></div>
-              <div><div class="num">85%</div><div class="lbl">less time finding materials</div></div>
-              <div><div class="num">91%</div><div class="lbl">clearer submission status</div></div>
-            </div>
-            <a href="mycourses.html" class="entry-readlink">View project →</a>
+      </article>
+
+      <article class="show" id="proj-underscore">
+        <a class="show-media" href="underscore.html" tabindex="-1" aria-hidden="true">
+          <img src="assets/img/underscore-thumbnail.webp" alt="">
+        </a>
+        <div class="show-text">
+          <div class="show-index">002 <span>Case study · iOS · Working prototype</span></div>
+          <h3 class="show-title"><a href="underscore.html">Underscore</a></h3>
+          <p class="show-problem">Background music that follows the scene you’re reading. Pick a book and chapter, and the soundtrack changes with each scene.</p>
+          <div class="show-role"><span class="k">Role</span>Product design, UI, AI features, prototyping</div>
+          <div class="show-stats">
+            <div class="show-stat is-main"><div class="num">4 days</div><div class="lbl">idea to working prototype</div></div>
+            <div class="show-stat"><div class="num">9</div><div class="lbl">screens designed</div></div>
+          </div>
+          <div class="show-links">
+            <a href="underscore.html" class="entry-readlink">Read the case study →</a>
+            <a href="underscore/" class="entry-readlink" target="_blank" rel="noopener">Try the prototype ↗</a>
           </div>
         </div>
       </article>
 
-      <article class="entry" id="proj-underscore">
-        <div class="entry-index">002 <span class="stat">New · working prototype</span></div>
-        <h3 class="entry-heading">Underscore: background music that follows the scene you’re reading</h3>
-        <div class="entry-tags">
-          <span class="tag">Product Design</span>
-          <span class="tag">UI Design</span>
-          <span class="tag">AI Features</span>
-          <span class="tag">Prototyping</span>
-        </div>
-        <div class="entry-visual">
-          <img src="assets/img/underscore-thumbnail.webp" alt="Underscore: every scene, its own soundtrack. The app’s now-playing screen on an iPhone with floating cards for the next scene and AI chapter mapping.">
-        </div>
-        <div class="entry-body">
-          <div class="entry-main">
-            <div class="entry-desc-row">
-              <p class="entry-description">I missed my bus, put on a reading playlist at a noisy stop, and the music happened to match the scene I was reading: a walk on the beach at dusk. Underscore makes that happen on purpose. You pick your book and chapter, and the soundtrack changes with each scene while you read on paper or Kindle. I designed nine screens around a glowing, mood-colored visual system, then built a working prototype with live soundscapes, AI-drafted scene maps for any book, and a shared library where readers’ votes tune the music.</p>
-            </div>
-            <div class="entry-result">
-              <div><div class="num">9</div><div class="lbl">screens designed</div></div>
-              <div><div class="num">8</div><div class="lbl">scene moods</div></div>
-              <div><div class="num">4 days</div><div class="lbl">idea to working prototype</div></div>
-            </div>
-            <div class="entry-links">
-              <a href="underscore.html" class="entry-readlink">Read the case study →</a>
-              <a href="underscore/" class="entry-readlink" target="_blank" rel="noopener">Try the prototype ↗</a>
-            </div>
+      <article class="show" id="proj-tigertrack">
+        <a class="show-media" href="tigertrack.html" tabindex="-1" aria-hidden="true">
+          <img src="assets/img/tiger-track-app-screenshot-1d949c.webp" alt="">
+        </a>
+        <div class="show-text">
+          <div class="show-index">003 <span>Case study · Mobile</span></div>
+          <h3 class="show-title"><a href="tigertrack.html">Tiger Track</a></h3>
+          <p class="show-problem">RIT students couldn’t see where their on-campus money went. Tiger Track shows real-time balances, clear transactions and low-balance alerts.</p>
+          <div class="show-role"><span class="k">Role</span>UX research, UI and interaction design</div>
+          <div class="show-stats">
+            <div class="show-stat is-main"><div class="num">30%</div><div class="lbl">adoption within 3 months</div></div>
+            <div class="show-stat"><div class="num">60%</div><div class="lbl">faster expense tracking</div></div>
           </div>
-        </div>
-      </article>
-      <article class="entry" id="proj-tigertrack">
-        <div class="entry-index">003</div>
-        <h3 class="entry-heading">Tiger Track: making on-campus spending easy to follow</h3>
-        <div class="entry-tags">
-          <span class="tag">UX Research</span>
-          <span class="tag">UI Design</span>
-          <span class="tag">Interaction Design</span>
-          <span class="tag">FinTech</span>
-        </div>
-        <div class="entry-visual"><img src="assets/img/tiger-track-app-screenshot-1d949c.webp" alt="Tiger Track home screen on an iPhone held in one hand, showing Dining Dollars and Tiger Bucks balances"></div>
-        <div class="entry-body">
-          <div class="entry-main">
-            <div class="entry-desc-row">
-              <p class="entry-description">RIT students struggled to track expenses and understand where their money went — existing tools buried transaction details that mattered. I led research and design for Tiger Track, a transparent finance-tracking experience with real-time balances and low-balance alerts that helps students stay ahead of overspending.</p>
-            </div>
-            <div class="entry-result">
-              <div><div class="num">30%</div><div class="lbl">adoption within 3 months</div></div>
-              <div><div class="num">40%</div><div class="lbl">better budget awareness</div></div>
-              <div><div class="num">60%</div><div class="lbl">faster expense tracking</div></div>
-            </div>
-            <a href="tigertrack.html" class="entry-readlink">Read the case study →</a>
-          </div>
+          <div class="show-links"><a href="tigertrack.html" class="entry-readlink">Read the case study →</a></div>
         </div>
       </article>
 
-      <article class="entry no-link" id="proj-starpath">
-        <div class="entry-index">004</div>
-        <h3 class="entry-heading">StarPath: an AR guide to the night sky for beginners and experts</h3>
-        <div class="entry-tags">
-          <span class="tag">UX Design</span>
-          <span class="tag">AR/UI Design</span>
-          <span class="tag">Product Strategy</span>
-          <span class="tag">Information Architecture</span>
+      <article class="show is-concept" id="proj-starpath">
+        <div class="show-media">
+          <img src="assets/img/starpath-app-screenshot-c29190.webp" alt="">
         </div>
-        <div class="entry-visual"><img src="assets/img/starpath-app-screenshot-c29190.webp" alt="StarPath app screenshot"></div>
-        <div class="entry-body">
-          <div class="entry-main">
-            <div class="entry-desc-row">
-              <p class="entry-description">Stargazing apps tend to overwhelm beginners or under-serve experienced astronomers. StarPath is a mobile app concept bringing real-time celestial event tracking, an AR-based sky map, and a community astrophotography gallery into one experience — helping anyone plan sessions and identify what they're looking at just by pointing their phone at the sky.</p>
-            </div>
-            <span class="entry-readlink is-soon">Case study coming soon</span>
-          </div>
+        <div class="show-text">
+          <div class="show-index">004 <span>Concept · AR mobile</span></div>
+          <h3 class="show-title">StarPath</h3>
+          <p class="show-problem">An AR guide to the night sky: real-time celestial events, a sky map you point your phone at, and a community photo gallery.</p>
+          <div class="show-role"><span class="k">Role</span>UX design, AR/UI design, product strategy</div>
+          <div class="show-links"><span class="entry-readlink is-soon">Case study coming soon</span></div>
         </div>
       </article>
+
+      <p class="showcase-note">Case studies reviewed under NDA on request.</p>
     </section>
 
+    <section class="proof" aria-label="Background">
+      <div class="proof-cell"><div class="k">Experience</div><div class="v">3+ years</div><div class="d">Product design in industry</div></div>
+      <div class="proof-cell"><div class="k">Education</div><div class="v">MS HCI</div><div class="d">Rochester Institute of Technology</div></div>
+      <div class="proof-cell"><div class="k">Focus</div><div class="v">AI products</div><div class="d">Making AI features clear and trustworthy</div></div>
+      <div class="proof-cell"><div class="k">Process</div><div class="v">Research-led</div><div class="d">Research, prototype, measure, iterate</div></div>
+    </section>
 
     <div class="section-head section-divider" id="tools">
       <h2>Tools</h2>
@@ -2155,7 +2114,7 @@
   // ── Scroll reveal: tag major blocks and fade/rise them in ──
   (function initScrollReveal(){
     const targets = document.querySelectorAll(
-      '.section-head, .entry, .paper-card, .proc-row, .footer-head, .footer-col, .footer-music, .ledger-block, .about-simple-photo, .about-simple-text, .refs-note'
+      '.section-head, .entry, .show, .proof-cell, .paper-card, .proc-row, .footer-head, .footer-col, .footer-music, .ledger-block, .about-simple-photo, .about-simple-text, .refs-note'
     );
     targets.forEach(el => el.classList.add('reveal'));
 
