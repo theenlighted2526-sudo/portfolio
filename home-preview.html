@@ -215,6 +215,40 @@
     html{ scroll-behavior:auto; }
     .work-card, .work-card:hover{ transition:none; transform:none; }
   }
+
+  /* ---------- Iridescent highlights: the holo gradient replaces orange ---------- */
+  :root{
+    --holo: linear-gradient(110deg, var(--holo-sky), var(--holo-peach) 45%, var(--holo-pink) 78%, var(--holo-sky));
+    --holo-ink: linear-gradient(100deg, #b4ddff, #ffd2b8 48%, #f9b6d3);
+    --signal: var(--holo-sky);
+    --on-signal: #141414;
+    --signal-glow: rgba(159,212,255,.22);
+    --glow-signal: 0 0 0 1px rgba(159,212,255,.5), 0 0 28px rgba(247,166,200,.22);
+  }
+  [data-theme="light"]{
+    --holo-ink: linear-gradient(100deg, #2c74b8, #c25a2c 50%, #b03f78);
+    --signal: #2c74b8;
+    --on-signal: #141414;
+    --signal-glow: rgba(44,116,184,.14);
+    --glow-signal: 0 0 0 1px rgba(44,116,184,.4), 0 0 24px rgba(247,166,200,.35);
+  }
+  .holo-text, .hg-main .hero-title .hl, .hero-eyebrow, .entry-index, .entry-result .num, .stat-row .num{
+    background-image:var(--holo-ink); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
+  }
+  .hero-eyebrow, .entry-index{ width:fit-content; }
+  .hero-eyebrow::before, .nav-links a.active::before, .nav-links a::after, .icon-tile, .hg-main .hl::after{ background:var(--holo); }
+  .hg-main .hl{ border-bottom-color:color-mix(in srgb, var(--holo-pink) 60%, transparent); }
+  .btn-fill, .hc-sel b{ background:var(--holo); background-size:160% 100%; background-position:0 0; color:#141414; transition:background-position .5s ease, box-shadow .25s ease; }
+  .btn-fill:hover{ background-position:100% 0; }
+  .hc-sel{ border-color:var(--holo-sky); border-image:var(--holo) 1; }
+  .hc-sel i{ border-color:var(--holo-pink); }
+  .feature-art .sq{ fill:url(#holo-tile); }
+  .entry-index .stat{ -webkit-text-fill-color:var(--text-body); color:var(--text-body); border-color:var(--line-strong); }
+  .stat-row a.src:hover, .entry-readlink:hover, .theme-toggle:hover{ color:var(--fg); }
+  .tool-tile:hover, .stat-row > div:hover, .entry-readlink:hover, .theme-toggle:hover{ border-color:var(--holo-pink); }
+  ::selection{ background:var(--holo-pink); color:#141414; }
+  .footer-head .accent{ background-image:linear-gradient(100deg, #b4ddff, #ffd2b8 48%, #f9b6d3); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+  .footer-back:hover{ color:#ffd2b8; border-color:#f9b6d3; }
 </style>
 </head>
 <body>
