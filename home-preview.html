@@ -25,38 +25,59 @@
   main{ padding-bottom:var(--space-section); }
   section{ scroll-margin-top:calc(var(--layout-nav) + 16px); }
 
-  /* ---------- Hero panel ---------- */
+  /* ---------- Framed panel grid (hero + how I work) ---------- */
+  .frame{ border:1px solid var(--line); background:color-mix(in srgb, var(--bg) 55%, transparent); }
   .hero{ padding-top:32px; }
-  .hero-panel{
-    border-radius:var(--radius-panel); border:1px solid var(--line);
-    display:grid; grid-template-columns:minmax(0,1.25fr) minmax(0,1fr); gap:48px; align-items:center;
-    padding:72px 56px 64px;
-  }
-  .hero-panel .hero-title{ font-size:clamp(40px, 5.6vw, 80px); color:var(--fg); margin-top:22px; }
-  .hero-panel .hero-title .hl{ color:var(--signal); }
-  .hero-lead{ margin-top:24px; max-width:52ch; font-size:18px; line-height:1.6; color:var(--text-body); }
+  .hero-grid{ display:grid; grid-template-columns:minmax(0,2fr) minmax(0,1fr); }
+  .hg-main{ padding:64px 56px 56px; border-right:1px solid var(--line); }
+  .hg-main .hero-title{ font-size:clamp(40px, 5.4vw, 76px); color:var(--fg); margin-top:22px; }
+  .hg-main .hero-title .hl{ color:var(--signal); }
+  .hero-lead{ margin-top:24px; max-width:56ch; font-size:18px; line-height:1.6; color:var(--text-body); }
   .hero-lead strong{ color:var(--fg); font-weight:500; }
   .hero-actions{ margin-top:36px; display:flex; flex-wrap:wrap; gap:12px; }
+  .hg-side{ display:grid; grid-template-rows:repeat(4, 1fr); }
+  .cell{ padding:24px 28px; display:flex; flex-direction:column; justify-content:center; gap:10px; }
+  .hg-side .cell + .cell{ border-top:1px solid var(--line); }
+  .cell svg{ width:18px; height:18px; color:var(--fg); }
+  .cell .t{ font-family:var(--display); font-weight:400; font-size:15px; letter-spacing:.04em; text-transform:uppercase; color:var(--fg); }
+  .cell .d{ font-size:14px; color:var(--text-muted); display:flex; align-items:center; gap:8px; }
+  .live{ width:7px; height:7px; border-radius:var(--radius-round); background:var(--live); box-shadow:var(--glow-live); }
 
-  /* How I work: node graph, connectors drawn by script from the node boxes */
-  .flow{ position:relative; }
-  .flow-caption{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-muted); margin-bottom:18px; }
-  .flow .node-graph{ height:360px; }
-  .flow .node{ cursor:default; transition:border-color .2s ease, box-shadow .2s ease; }
-  .flow .node:hover{ border-color:var(--signal); }
-
-  /* Status ledger under the panel */
-  .status{
-    margin-top:16px; display:grid; grid-template-columns:repeat(4, minmax(0,1fr));
-    border:1px solid var(--line); border-radius:var(--radius-card); overflow:hidden;
-    background:color-mix(in srgb, var(--surface) 80%, transparent);
-  }
-  .status > div{ padding:16px 20px; border-left:1px solid var(--line); display:flex; flex-direction:column; gap:6px; }
-  .status > div:first-child{ border-left:none; }
-  .status .k{ font-family:var(--mono); font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--text-muted); }
-  .status .v{ font-size:15px; color:var(--fg); display:flex; align-items:center; gap:8px; }
-  .status .live{ width:7px; height:7px; border-radius:var(--radius-round); background:var(--live); box-shadow:var(--glow-live); }
-
+  /* ---------- How I work: exploded isometric stack ---------- */
+  .stack{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr); border-top:none; }
+  .st-side{ position:relative; padding:32px 40px; display:flex; flex-direction:column; justify-content:center; gap:14px; min-height:250px; outline:none; cursor:default; }
+  .st-side.l{ grid-column:1; border-right:1px solid var(--line); }
+  .st-side.r{ grid-column:3; border-left:1px solid var(--line); }
+  .st-side.row-n{ border-top:1px solid var(--line); }
+  .st-side svg{ width:20px; height:20px; color:var(--text-muted); transition:color .3s; }
+  .st-side h3{ font-family:var(--display); font-weight:400; font-size:18px; letter-spacing:.03em; text-transform:uppercase; color:var(--text-muted); transition:color .3s; }
+  .st-side p{ font-size:15px; line-height:1.55; color:color-mix(in srgb, var(--text-muted) 70%, transparent); max-width:38ch; transition:color .3s; }
+  .st-side .bar{ position:absolute; top:12%; bottom:12%; width:4px; background:linear-gradient(180deg, var(--holo-sky), var(--holo-peach) 40%, var(--holo-pink) 70%, var(--holo-sky)); opacity:0; transition:opacity .3s; }
+  .st-side.l .bar{ right:-2px; }
+  .st-side.r .bar{ left:-2px; }
+  .st-side.on svg, .st-side.on h3{ color:var(--fg); }
+  .st-side.on p{ color:var(--text-body); }
+  .st-side.on .bar{ opacity:1; }
+  .st-side:focus-visible{ outline:2px solid var(--signal); outline-offset:-4px; }
+  .st-layer{ grid-column:2; position:relative; display:flex; align-items:center; }
+  .st-layer svg{ display:block; width:100%; height:auto; overflow:visible; }
+  .st-layer .side-fill{ fill:var(--slab-side); }
+  .st-layer .holo{ opacity:0; transition:opacity .4s; }
+  .st-layer .conn{ opacity:0; transition:opacity .3s; }
+  .st-layer.on .holo, .st-layer.on .conn{ opacity:1; }
+  .st-layer .face{ fill:var(--slab-top); stroke:var(--line-strong); stroke-width:1.2; }
+  .st-layer.on .face{ stroke:color-mix(in srgb, var(--fg) 55%, transparent); }
+  .st-layer .rim{ fill:none; stroke:var(--line); stroke-width:1; }
+  .st-layer .edge{ fill:none; stroke:var(--line-strong); stroke-width:1; }
+  .st-layer .guide{ stroke:var(--line-strong); stroke-width:1; stroke-dasharray:4 5; }
+  .st-layer .ico{ fill:none; stroke:var(--text-muted); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .st-layer.on .ico{ stroke:#0e0e0f; }
+  .st-layer .tile{ fill:var(--slab-tile); }
+  .st-layer .dotc{ fill:var(--fg); opacity:0; transition:opacity .3s; }
+  .st-layer.on .dotc{ opacity:.8; }
+  .st-layer .conn line{ stroke:var(--fg); stroke-width:1; opacity:.6; }
+  :root{ --slab-top:#0f0f10; --slab-side:#1c1c1f; --slab-tile:#1f1f22; }
+  [data-theme="light"]{ --slab-top:#ffffff; --slab-side:#e4e3df; --slab-tile:#efeeea; }
   /* ---------- Sections ---------- */
   .block{ padding-top:var(--space-section); }
   .block .section-head{ padding:0 0 28px; border-bottom:1px solid var(--line); margin-bottom:32px; }
@@ -82,7 +103,6 @@
   .work-card .entry-heading a::after{ content:''; position:absolute; inset:0; border-radius:inherit; }
   .work-card .entry-links{ position:relative; z-index:1; }
 
-  .spec-grid .spec .spec-bar{ margin-top:auto; }
   .stat-row .src{ margin-top:10px; font-size:13px; color:var(--text-body); }
   .stat-row a.src:hover{ color:var(--signal); }
 
@@ -108,10 +128,13 @@
 
   /* ---------- Responsive ---------- */
   @media (max-width: 1020px){
-    .hero-panel{ grid-template-columns:1fr; padding:56px 32px 40px; }
-    .status{ grid-template-columns:repeat(2, minmax(0,1fr)); }
-    .status > div:nth-child(3){ border-left:none; }
-    .status > div:nth-child(n+3){ border-top:1px solid var(--line); }
+    .hero-grid{ grid-template-columns:1fr; }
+    .hg-main{ border-right:none; border-bottom:1px solid var(--line); padding:48px 32px 40px; }
+    .hg-side{ grid-template-rows:none; grid-template-columns:repeat(2, minmax(0,1fr)); }
+    .hg-side .cell + .cell{ border-top:none; }
+    .hg-side .cell:nth-child(even){ border-left:1px solid var(--line); }
+    .hg-side .cell:nth-child(n+3){ border-top:1px solid var(--line); }
+    .st-side{ padding:28px 28px; }
   }
   @media (max-width: 860px){
     .work-grid{ grid-template-columns:1fr; }
@@ -123,13 +146,16 @@
   @media (max-width: 720px){
     :root{ --space-gutter:20px; --space-section:56px; }
     .hero{ padding-top:16px; }
-    .hero-panel{ padding:40px 20px 32px; }
-    .flow .node-graph{ height:auto; display:flex; flex-direction:column; gap:22px; }
-    .flow .node{ position:relative; left:auto !important; top:auto !important; align-self:flex-start; }
-    .flow .node:nth-child(odd){ margin-left:36px; }
-    .status{ grid-template-columns:1fr; }
-    .status > div{ border-left:none; }
-    .status > div + div{ border-top:1px solid var(--line); }
+    .hg-main{ padding:40px 20px 32px; }
+    .hg-side .cell{ padding:18px 20px; justify-content:flex-start; }
+    .st-layer .conn{ display:none; }
+    .stack{ display:flex; flex-direction:column; }
+    .stack .st-side[aria-hidden]{ display:none; }
+    .st-layer{ padding:24px 20px 0; }
+    .st-layer svg{ max-width:340px; margin:0 auto; }
+    .st-side, .st-side.l, .st-side.r{ border:none; border-bottom:1px solid var(--line); min-height:0; padding:20px 24px 28px; }
+    .stack > :last-child{ border-bottom:none; }
+    .st-side .bar, .st-side.l .bar, .st-side.r .bar{ left:0; right:auto; top:20px; bottom:28px; }
   }
   @media (prefers-reduced-motion: reduce){
     html{ scroll-behavior:auto; }
@@ -160,8 +186,8 @@
 
   <!-- Hero -->
   <section class="hero"><div class="wrap">
-    <div class="hero-panel backdrop">
-      <div>
+    <div class="hero-grid frame">
+      <div class="hg-main">
         <div class="hero-eyebrow">AI-forward product designer</div>
         <h1 class="hero-title">Designing products people understand, <span class="hl">trust</span> and come back to.</h1>
         <p class="hero-lead">I’m Tanmay, a product designer with 3+ years in industry, now doing an MS in HCI at RIT. I combine <strong>user research, systems thinking and interaction design</strong> to make AI and digital products simpler to use, and I measure whether they work.</p>
@@ -170,29 +196,14 @@
           <a href="/Tanmay_Padekar_Resume_HCI.pdf" download class="btn btn-ghost">Download résumé</a>
         </div>
       </div>
-
-      <div class="flow">
-        <div class="flow-caption">How I work</div>
-        <p class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">My process runs from research to synthesis, prototyping, testing with users, and shipping and measuring the result.</p>
-        <div class="node-graph" id="flow" aria-hidden="true">
-          <svg class="links"></svg>
-          <div class="node" style="left:0;top:0"><i></i><i></i><i></i><i></i><span class="icon-tile is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>Research</div>
-          <div class="node" style="left:46%;top:74px"><i></i><i></i><i></i><i></i><span class="icon-tile is-magenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 5-9 5-9-5 9-5z"/><path d="m3 13 9 5 9-5"/></svg></span>Synthesis</div>
-          <div class="node is-active" style="left:8%;top:148px"><i></i><i></i><i></i><i></i><span class="icon-tile"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>Prototype</div>
-          <div class="node" style="left:50%;top:222px"><i></i><i></i><i></i><i></i><span class="icon-tile is-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M21.5 20a6.5 6.5 0 0 0-4-6"/></svg></span>Test with users</div>
-          <div class="node" style="left:14%;top:296px"><i></i><i></i><i></i><i></i><span class="icon-tile is-electric"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>Ship &amp; measure</div>
-        </div>
+      <div class="hg-side" aria-label="At a glance">
+        <div class="cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><div class="t">Available</div><div class="d"><span class="live" aria-hidden="true"></span>Full-time roles, Summer ’27</div></div>
+        <div class="cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9"/></svg><div class="t">Focus</div><div class="d">AI products</div></div>
+        <div class="cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m2 9 10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/></svg><div class="t">Now</div><div class="d">MS HCI, Rochester Institute of Technology</div></div>
+        <div class="cell"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg><div class="t">Based in</div><div class="d">Rochester, NY</div></div>
       </div>
     </div>
-
-    <div class="status" aria-label="At a glance">
-      <div><span class="k">Available</span><span class="v"><span class="live" aria-hidden="true"></span>Full-time, Summer ’27</span></div>
-      <div><span class="k">Focus</span><span class="v">AI products</span></div>
-      <div><span class="k">Now</span><span class="v">MS HCI, RIT</span></div>
-      <div><span class="k">Based in</span><span class="v">Rochester, NY</span></div>
-    </div>
   </div></section>
-
   <!-- Selected work -->
   <section class="block" id="work"><div class="wrap">
     <div class="section-head"><h2>Selected work</h2><span class="section-tag">03 case studies / 01 concept</span></div>
@@ -241,6 +252,11 @@
     </div>
   </div></section>
 
+  <!-- Process -->
+  <section class="block" id="process"><div class="wrap">
+    <div class="section-head"><h2>How I work</h2><span class="section-tag">four layers, one product</span></div>
+    <div class="stack frame" id="stack"></div>
+  </div></section>
   <!-- Concepts and research -->
   <section class="block" id="lab"><div class="wrap">
     <div class="section-head"><h2>Concepts &amp; research</h2><span class="section-tag">side projects / coursework</span></div>
@@ -266,29 +282,6 @@
         <div class="card-title">Does note-taking on paper help you remember more?</div>
         <p>Paper vs. paperless notes during a lecture, then a quiz. With 8 participants the score difference wasn’t significant (p = 0.18): both worked equally well.</p>
         <span class="entry-readlink is-soon">Write-up coming soon</span>
-      </div>
-    </div>
-  </div></section>
-
-  <!-- Process -->
-  <section class="block" id="process"><div class="wrap">
-    <div class="section-head"><h2>How I work</h2><span class="section-tag">research → design → measure</span></div>
-    <div class="spec-grid">
-      <div class="spec">
-        <span class="icon-tile is-amber"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span>
-        <div class="spec-title">Find the real problem</div>
-        <p class="spec-text">Interviews, usability sessions and the numbers, before any screens. The brief is a starting point, not the answer.</p>
-      </div>
-      <div class="spec">
-        <span class="icon-tile is-magenta"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M8 21h8M12 18v3"/></svg></span>
-        <div class="spec-title">Prototype to learn</div>
-        <p class="spec-text">Clickable flows early and often, and working prototypes when the idea needs real content or AI behaviour to judge.</p>
-        <div class="spec-bar"></div>
-      </div>
-      <div class="spec">
-        <span class="icon-tile is-mint"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span>
-        <div class="spec-title">Measure the result</div>
-        <p class="spec-text">Every project ends with a number: time saved, errors avoided, people who kept using it.</p>
       </div>
     </div>
   </div></section>
@@ -356,27 +349,74 @@
       var light=root.getAttribute('data-theme')!=='light';
       if(light) root.setAttribute('data-theme','light'); else root.removeAttribute('data-theme');
       try{ localStorage.setItem('theme', light?'light':'dark'); }catch(e){}
-      sync(); drawFlow();
+      sync();
     });
   })();
 
-  // Connect the flow nodes with right-angled dashed links
-  function drawFlow(){
-    var g=document.getElementById('flow'); if(!g) return;
-    var svg=g.querySelector('svg.links'), nodes=[].slice.call(g.querySelectorAll('.node'));
-    var box=g.getBoundingClientRect(), d='';
-    for(var i=0;i<nodes.length-1;i++){
-      var a=nodes[i].getBoundingClientRect(), b=nodes[i+1].getBoundingClientRect();
-      var ax=Math.round(a.left-box.left+Math.min(28, a.width/2)), ay=Math.round(a.bottom-box.top);
-      var bx=Math.round(b.left-box.left+Math.min(28, b.width/2)), by=Math.round(b.top-box.top);
-      var my=Math.round((ay+by)/2);
-      d+='<path class="link" d="M'+ax+' '+ay+' V'+my+' H'+bx+' V'+by+'"/>';
-    }
-    svg.innerHTML=d;
+  // How I work: build the isometric stack, then light one layer at a time
+  {
+    const steps=[
+      {t:'Find the real problem', p:'Interviews, usability sessions and the numbers come first. The brief is a starting point, not the answer.',
+       i:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>'},
+      {t:'Map the system', p:'Flows, edge cases and how the parts connect, so the design holds up beyond the happy path.',
+       i:'<rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="15" width="6" height="6" rx="1"/><path d="M9 6h6v9"/>'},
+      {t:'Prototype to learn', p:'Clickable flows early, and working prototypes when an idea needs real content or AI behaviour to judge. Underscore went from idea to prototype in 4 days.',
+       i:'<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8M12 17v4"/>'},
+      {t:'Measure the result', p:'Every project ends with a number: 30% adoption for Tiger Track, 1.75× faster submission in MyCourses.',
+       i:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>'}
+    ];
+    const W=400,H=250,cx=200,cy=100,S=168,T=30,n=steps.length;
+    const iso=`matrix(.866 .5 -.866 .5 ${cx} ${cy})`;
+    const hx=S*.866, hy=S/2;   // half width / height of the top face
+    const rect=(inset,cls,extra='')=>`<rect class="${cls}" x="${-S/2+inset}" y="${-S/2+inset}" width="${S-2*inset}" height="${S-2*inset}" rx="${Math.max(4,22-inset/2)}" ${extra}/>`;
+    const layer=(st,k)=>{
+      const left=k%2===0, top=k===0, bot=k===n-1;
+      const xs=[cx-hx, cx-hx*.45, cx, cx+hx*.45, cx+hx];
+      const guides=xs.map(x=>`<line class="guide" x1="${x}" x2="${x}" y1="${top?cy:-1}" y2="${bot?cy+T:H+1}"/>`).join('');
+      let sides='';
+      for(let d=T; d>0; d-=1.5) sides+=`<g transform="translate(0 ${d})"><g transform="${iso}">${rect(0,'side-fill')}</g></g>`;
+      let holo='';
+      for(let d=T; d>0; d-=1.5) holo+=`<g transform="translate(0 ${d})"><g transform="${iso}">${rect(0,'','fill="url(#holo-side)"')}</g></g>`;
+      const vents=[0,1,2,3,4,5,6,7,8].map(v=>{const x=cx-hx+18+v*5, y=cy+ (x-(cx-hx))*hy/hx; return `<line x1="${x}" y1="${y+8}" x2="${x}" y2="${y+T-6}" stroke="var(--line-strong)" stroke-width="1.2"/>`}).join('');
+      const conn=left
+        ? `<g class="conn"><line x1="-24" y1="${cy+T/2}" x2="${cx-hx-12}" y2="${cy+T/2}"/><rect x="${cx-hx-12}" y="${cy+T/2-4}" width="8" height="8" fill="url(#holo-dot)" stroke="var(--fg)" stroke-opacity=".5"/></g>`
+        : `<g class="conn"><line x1="${cx+hx+12}" y1="${cy+T/2}" x2="${W+24}" y2="${cy+T/2}"/><rect x="${cx+hx+4}" y="${cy+T/2-4}" width="8" height="8" fill="url(#holo-dot)" stroke="var(--fg)" stroke-opacity=".5"/></g>`;
+      const dots=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>`<circle class="dotc" cx="${a*(S/2-14)}" cy="${b*(S/2-14)}" r="3"/>`).join('');
+      return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
+        ${guides}${sides}<g class="holo">${holo}</g>
+        <g transform="translate(0 ${T})"><g transform="${iso}">${rect(0,'edge')}</g></g>
+        ${vents}
+        <g transform="${iso}">${rect(0,'face')}${rect(16,'rim')}${rect(52,'tile')}<rect class="holo" x="${-S/2+52}" y="${-S/2+52}" width="${S-104}" height="${S-104}" rx="6" fill="url(#holo-tile)"/>${dots}
+          <g transform="translate(-14 -14) scale(1.17)"><g class="ico">${st.i}</g></g></g>
+        ${conn}</svg>`;
+    };
+    const defs=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+      <linearGradient id="holo-side" x1="${cx-hx}" x2="${cx+hx}" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9fd4ff"/><stop offset=".35" stop-color="#ffc6a8"/><stop offset=".65" stop-color="#f7a6c8"/><stop offset="1" stop-color="#9fd4ff"/></linearGradient>
+      <linearGradient id="holo-tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd4ff"/><stop offset=".5" stop-color="#ffc6a8"/><stop offset="1" stop-color="#f7a6c8"/></linearGradient>
+      <linearGradient id="holo-dot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd4ff"/><stop offset="1" stop-color="#f7a6c8"/></linearGradient>
+    </defs></svg>`;
+    const box=document.getElementById('stack');
+    box.innerHTML=defs+steps.map((st,k)=>{
+      const side=k%2===0?'l':'r', row=k+1;
+      const text=`<div class="st-side ${side}${k?' row-n':''}" style="grid-row:${row}" data-k="${k}" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${st.i}</svg><h3>${st.t}</h3><p>${st.p}</p><span class="bar" aria-hidden="true"></span></div>`;
+      const empty=`<div class="st-side ${side==='l'?'r':'l'}${k?' row-n':''}" style="grid-row:${row}" aria-hidden="true"></div>`;
+      return `<div class="st-layer" style="grid-row:${row}" data-k="${k}">${layer(st,k)}</div>`+text+empty;
+    }).join('');
+
+    let cur=0, timer=null;
+    const set=k=>{ cur=k; box.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on', +el.dataset.k===k)); };
+    const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const start=()=>{ if(reduce||timer) return; timer=setInterval(()=>set((cur+1)%n), 3200); };
+    const stop=()=>{ clearInterval(timer); timer=null; };
+    box.querySelectorAll('.st-side[data-k], .st-layer').forEach(el=>{
+      el.addEventListener('mouseenter',()=>{ stop(); set(+el.dataset.k); });
+      el.addEventListener('focus',()=>{ stop(); set(+el.dataset.k); });
+    });
+    box.addEventListener('mouseleave', start);
+    set(0);
+    const seen=new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?start():stop()),{threshold:.25});
+    seen.observe(box);
   }
-  window.addEventListener('load', drawFlow);
-  window.addEventListener('resize', drawFlow);
-  if(document.fonts && document.fonts.ready) document.fonts.ready.then(drawFlow);
 </script>
 </body>
 </html>
