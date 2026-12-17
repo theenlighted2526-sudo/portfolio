@@ -343,12 +343,13 @@
   html.site-asleep .hg-orb .ob-shadow{ filter:grayscale(1) blur(9px) opacity(.35); }
   /* waking: the colour comes back underneath a grey veil, and a ripple from the orb opens the veil across the screen */
   .rip-veil{ position:fixed; inset:0; z-index:950; pointer-events:none; -webkit-backdrop-filter:grayscale(1); backdrop-filter:grayscale(1);
-    -webkit-mask:radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r, 0px) - 90px), #000 var(--r, 0px));
-    mask:radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r, 0px) - 90px), #000 var(--r, 0px)); }
-  .rip-ring{ position:fixed; z-index:951; width:0; height:0; border-radius:50%; pointer-events:none; transform:translate(-50%,-50%); opacity:0;
-    background:conic-gradient(from 200deg, var(--holo-sky), var(--holo-pink), var(--holo-peach), #c4baf0, var(--holo-sky));
-    -webkit-mask:radial-gradient(closest-side, transparent calc(100% - var(--w, 2px)), #000 calc(100% - var(--w, 2px) + 1px), #000 99%, transparent 100%);
-    mask:radial-gradient(closest-side, transparent calc(100% - var(--w, 2px)), #000 calc(100% - var(--w, 2px) + 1px), #000 99%, transparent 100%); }
+    -webkit-mask:radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r, 0px) - 160px), #000 var(--r, 0px));
+    mask:radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r, 0px) - 160px), #000 var(--r, 0px)); }
+  /* the wave itself: no outline, just a soft band that bends and brightens what it passes over, like water */
+  .rip-band{ position:fixed; inset:0; z-index:951; pointer-events:none; opacity:var(--o, 1);
+    -webkit-backdrop-filter:blur(5px) saturate(1.5) brightness(1.08); backdrop-filter:blur(5px) saturate(1.5) brightness(1.08);
+    -webkit-mask:radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r, 0px) - 170px), rgba(0,0,0,.9) calc(var(--r, 0px) - 70px), transparent calc(var(--r, 0px) + 20px));
+    mask:radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r, 0px) - 170px), rgba(0,0,0,.9) calc(var(--r, 0px) - 70px), transparent calc(var(--r, 0px) + 20px)); }
   .holo-text, .hg-main .hero-title .hl, .hero-eyebrow, .entry-index, .entry-result .num, .stat-row .num{
     background-image:var(--holo-ink); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
   }
@@ -805,14 +806,15 @@
       const far=Math.max(Math.hypot(X,Y),Math.hypot(innerWidth-X,Y),Math.hypot(X,innerHeight-Y),Math.hypot(innerWidth-X,innerHeight-Y))+140;
       const veil=document.createElement('div'); veil.className='rip-veil'; veil.style.setProperty('--x',X+'px'); veil.style.setProperty('--y',Y+'px');
       document.body.appendChild(veil);
-      const rings=[[0,3,.9,1],[170,1.5,.5,.9],[340,1,.3,.8]].map(([delay,w,a,reach])=>{ const el=document.createElement('i'); el.className='rip-ring';
-        el.style.left=X+'px'; el.style.top=Y+'px'; el.style.setProperty('--w',w+'px'); document.body.appendChild(el); return {el,delay,a,reach}; });
+      // two soft bands: the main wave, and a weaker one following
+      const bands=[[0,1,1],[260,.5,.85]].map(([delay,a,reach])=>{ const el=document.createElement('div'); el.className='rip-band';
+        el.style.setProperty('--x',X+'px'); el.style.setProperty('--y',Y+'px'); el.style.setProperty('--o','0'); document.body.appendChild(el); return {el,delay,a,reach}; });
       const T=2200, t0=performance.now(), ease=k=>1-Math.pow(1-k,1.6);
       const step=now=>{ const el=now-t0;
         veil.style.setProperty('--r',(ease(Math.min(1,el/T))*far).toFixed(1)+'px');
-        rings.forEach(({el:r,delay,a,reach})=>{ const k=Math.max(0,Math.min(1,(el-delay)/T)), rr=ease(k)*far*reach;
-          r.style.width=r.style.height=(2*rr).toFixed(1)+'px'; r.style.opacity=k>0?((1-k)*a).toFixed(3):'0'; });
-        if(el<T+400) requestAnimationFrame(step); else { veil.remove(); rings.forEach(r=>r.el.remove()); } };
+        bands.forEach(({el:b,delay,a,reach})=>{ const k=Math.max(0,Math.min(1,(el-delay)/T));
+          b.style.setProperty('--r',(ease(k)*far*reach+60).toFixed(1)+'px'); b.style.setProperty('--o',k>0?(Math.min(1,k*8)*(1-k)*a).toFixed(3):'0'); });
+        if(el<T+400) requestAnimationFrame(step); else { veil.remove(); bands.forEach(b=>b.el.remove()); } };
       requestAnimationFrame(step);
     };
     const setLabel=txt=>{ ob.dataset.cur=txt; const l=document.querySelector('.cur-ring.is-orb span'); if(l) l.textContent=txt; };
