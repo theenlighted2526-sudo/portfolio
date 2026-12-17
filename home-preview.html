@@ -74,13 +74,10 @@
     background:radial-gradient(closest-side, rgba(196,186,240,.1), rgba(159,212,255,.05) 45%, transparent 70%); filter:blur(10px); pointer-events:none; }
   [data-theme="light"] .ob::before{ background:radial-gradient(closest-side, rgba(159,212,255,.32), rgba(247,166,200,.16) 50%, transparent); }
   .ob-glass{ position:absolute; inset:0; width:100%; height:100%; }
-  .ob-face{ z-index:2; }
-  .ob-face{ position:absolute; inset:0; }
-  /* each eye sits at the centre and is placed + foreshortened on the sphere by JS */
-  .ob-face i{ position:absolute; left:50%; top:50%; width:calc(var(--d) * .105); height:calc(var(--d) * .25); margin:calc(var(--d) * -.125) 0 0 calc(var(--d) * -.0525);
-    border-radius:999px; background:#fff; will-change:transform;
-    box-shadow:0 0 10px rgba(255,255,255,.85), 0 0 26px rgba(255,255,255,.35); transform:translate(calc(var(--d) * -.0975), calc(var(--d) * -.06)) rotate(-6deg); }
-  .ob-face i + i{ transform:translate(calc(var(--d) * .0975), calc(var(--d) * -.06)) rotate(-6deg); }
+  /* the eyes are drawn by JS as shapes on the sphere's surface, so they bend and foreshorten as they move */
+  .ob-face{ position:absolute; inset:0; width:100%; height:100%; overflow:visible; z-index:2; pointer-events:none;
+    filter:drop-shadow(0 0 5px rgba(255,255,255,.85)) drop-shadow(0 0 13px rgba(255,255,255,.35)); }
+  .ob-face path{ fill:#fff; }
   .ob-ring{ position:absolute; left:50%; top:50%; width:calc(var(--d) * 1.95); transform:translate(-50%,-50%); overflow:visible; pointer-events:none; }
   .ob-ring ellipse{ fill:none; stroke:var(--ob-ring); stroke-width:1.6; opacity:.75; }
   .ob-front{ z-index:3; filter:drop-shadow(0 0 3px var(--ob-ring-glow)); }
@@ -357,7 +354,7 @@
       </div>
       <div class="hg-orb" aria-hidden="true">
         <div class="ob">
-          <div class="ob-ball"><canvas class="ob-glass"></canvas><div class="ob-face"><i></i><i></i></div></div>
+          <div class="ob-ball"><canvas class="ob-glass"></canvas><svg class="ob-face" viewBox="-1 -1 2 2"><path/><path/></svg></div>
           <svg class="ob-ring ob-front" viewBox="-250 -150 500 300"><defs>
             <radialGradient id="ob-hole" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="250"><stop offset=".5" stop-color="#000"/><stop offset=".86" stop-color="#fff" stop-opacity=".7"/></radialGradient>
             <mask id="ob-ring-mask" maskUnits="userSpaceOnUse" x="-260" y="-160" width="520" height="320"><rect x="-260" y="-160" width="520" height="320" fill="url(#ob-hole)"/></mask></defs>
@@ -626,7 +623,12 @@
   // Hero orb: the eyes follow the cursor (or wander when it's away), blink now and then,
   // and three lights travel slowly around the ring
   {
-    const stage=document.querySelector('.hg-orb'), ball=stage.querySelector('.ob-ball'), eyes=[...stage.querySelectorAll('.ob-face i')]; let blinkAt=-1e9;
+    const stage=document.querySelector('.hg-orb'), ball=stage.querySelector('.ob-ball'), eyes=[...stage.querySelectorAll('.ob-face path')]; let blinkAt=-1e9;
+    const PA=.105, PH=.25, PILL=[], TC=Math.cos(-6*Math.PI/180), TS=Math.sin(-6*Math.PI/180);
+    for(let j=0;j<=14;j++){ const t=Math.PI+Math.PI*j/14; PILL.push([PA*Math.cos(t), -(PH-PA)+PA*Math.sin(t)]); }
+    for(let j=1;j<8;j++) PILL.push([PA, -(PH-PA)+2*(PH-PA)*j/8]);
+    for(let j=0;j<=14;j++){ const t=Math.PI*j/14; PILL.push([PA*Math.cos(t), (PH-PA)+PA*Math.sin(t)]); }
+    for(let j=1;j<8;j++) PILL.push([-PA, (PH-PA)-2*(PH-PA)*j/8]);
     const dots=[...stage.querySelectorAll('.ob-dots circle')];
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
     // paint the glass once per size/theme: dark see-through middle, bright fresnel edge,
@@ -681,15 +683,26 @@
       fx+=(tx-fx)*.12; fy+=(ty-fy)*.12;
       // blink: a quick squash, closing then opening
       const bt=now-blinkAt, bl=bt<0||bt>150?1:Math.max(.08,Math.abs(bt-75)/75);
-      // each eye is a shape painted on the sphere: as it moves off-centre it turns along the
-      // curve and narrows in the direction of travel (by the surface's facing, nz)
-      const R=D/2;
+      // each eye is a pill painted on the sphere (radius 1): its outline is laid out on the surface
+      // around its centre, the whole face turns with the gaze, and the result is projected flat.
+      // Near the edge the pill bends along the curve and narrows, like a real mark on a ball.
+      const R=D/2, yaw=fx/R*1.25, pit=fy/R*1.25, cy_=Math.cos(yaw), sy_=Math.sin(yaw), cp=Math.cos(pit), sp=Math.sin(pit);
       eyes.forEach((el,i)=>{
-        const X=(i?1:-1)*D*.0975+fx, Y=-D*.06+fy, u=X/R, v=Y/R, r2=Math.min(.97,u*u+v*v);
-        const nz=Math.sqrt(1-r2), th=Math.atan2(v,u)*180/Math.PI;
-        // push the eye a little further out the nearer it is to the edge, like a surface wrapping away
-        const push=1+(1-nz)*.12;
-        el.style.transform=`translate(${(X*push).toFixed(1)}px,${(Y*push).toFixed(1)}px) rotate(${th.toFixed(1)}deg) scale(${Math.max(.3,Math.pow(nz,1.7)).toFixed(3)},1) rotate(${(-th).toFixed(1)}deg) rotate(-6deg) scale(1,${bl.toFixed(3)})`;
+        const lon=(i?1:-1)*.2, lat=.12, cl=Math.cos(lon), sl=Math.sin(lon), ct=Math.cos(lat), st=Math.sin(lat);
+        const c=[sl*ct,-st,cl*ct], e1=[cl,0,-sl], e2=[c[1]*e1[2]-c[2]*e1[1], c[2]*e1[0]-c[0]*e1[2], c[0]*e1[1]-c[1]*e1[0]];
+        // where the eye's centre lands, and how hard to bend it: none in the middle, arcing with the rim near the edge
+        const Cx=c[0]*cy_+c[2]*sy_, Cz=-c[0]*sy_+c[2]*cy_, Cy=c[1]*cp+Cz*sp, rho=Math.hypot(Cx,Cy)||1e-6;
+        const nx=Cx/rho, ny=Cy/rho, kap=2.6*rho*rho;
+        let d='';
+        PILL.forEach(([u0,v0],j)=>{
+          const v=v0*bl, u=u0*TC-v*TS, w=u0*TS+v*TC, r=Math.hypot(u,w)||1e-6, k=Math.sin(r)/r, cr=Math.cos(r);
+          const x=c[0]*cr+(e1[0]*u+e2[0]*w)*k, y=c[1]*cr+(e1[1]*u+e2[1]*w)*k, z=c[2]*cr+(e1[2]*u+e2[2]*w)*k;
+          let x1=x*cy_+z*sy_, z1=-x*sy_+z*cy_, y1=y*cp+z1*sp;
+          if(kap>.02){ const ro=(x1-Cx)*nx+(y1-Cy)*ny, to=-(x1-Cx)*ny+(y1-Cy)*nx, al=to*kap, rr=1/kap+ro;
+            x1=Cx-nx/kap+rr*(nx*Math.cos(al)-ny*Math.sin(al)); y1=Cy-ny/kap+rr*(ny*Math.cos(al)+nx*Math.sin(al)); }
+          d+=(j?'L':'M')+x1.toFixed(4)+' '+y1.toFixed(4);
+        });
+        el.setAttribute('d',d+'Z');
       });
       base.forEach((b,i)=>{ const a=b+(calm?0:t*(2*Math.PI/26)), x=RX*Math.cos(a), y=RY*Math.sin(a);
         dots[i].setAttribute('cx',(x*ca-y*sa).toFixed(1)); dots[i].setAttribute('cy',(x*sa+y*ca).toFixed(1)); });
