@@ -624,7 +624,7 @@
   // and three lights travel slowly around the ring
   {
     const stage=document.querySelector('.hg-orb'), ball=stage.querySelector('.ob-ball'), eyes=[...stage.querySelectorAll('.ob-face path')]; let blinkAt=-1e9;
-    const PA=.105, PH=.25, PILL=[], TC=Math.cos(-6*Math.PI/180), TS=Math.sin(-6*Math.PI/180);
+    const PA=.105, PH=.19, PILL=[], TC=Math.cos(-6*Math.PI/180), TS=Math.sin(-6*Math.PI/180);
     for(let j=0;j<=14;j++){ const t=Math.PI+Math.PI*j/14; PILL.push([PA*Math.cos(t), -(PH-PA)+PA*Math.sin(t)]); }
     for(let j=1;j<8;j++) PILL.push([PA, -(PH-PA)+2*(PH-PA)*j/8]);
     for(let j=0;j<=14;j++){ const t=Math.PI*j/14; PILL.push([PA*Math.cos(t), (PH-PA)+PA*Math.sin(t)]); }
