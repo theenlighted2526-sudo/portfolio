@@ -82,6 +82,8 @@
   .cur-dot{ z-index:9998; width:6px; height:6px; background:var(--holo); box-shadow:0 0 8px rgba(247,166,200,.6); transition:opacity .2s ease, transform .08s ease; }
   .cur-dot.is-click{ transform:translate(-50%,-50%) scale(.4); }
   .cur-dot.is-hidden{ opacity:0 !important; }
+  /* over buttons the cursor steps aside so the button's own hover shows */
+  .cur-ring.is-gone{ opacity:0 !important; width:20px; height:20px; }
   .cur-ring{ z-index:9999; width:36px; height:36px; border:1.5px solid color-mix(in srgb, var(--fg) 55%, transparent);
     display:flex; align-items:center; justify-content:center;
     transition:width .25s cubic-bezier(.65,0,.35,1), height .25s cubic-bezier(.65,0,.35,1), background .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease; }
@@ -541,7 +543,7 @@
       mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px';
       if(!rx&&!ry){ rx=mx; ry=my; }
       dot.style.opacity=ring.style.opacity='1';
-      if(!calm && Math.hypot(mx-tx,my-ty)>28){ tx=mx; ty=my;
+      if(!calm && !ring.classList.contains('is-gone') && Math.hypot(mx-tx,my-ty)>28){ tx=mx; ty=my;
         const t=document.createElement('div'); t.className='cur-trail'; t.style.left=mx+'px'; t.style.top=my+'px';
         t.style.background=trailCols[tc++%3]; document.body.appendChild(t); setTimeout(()=>t.remove(),520); }
       if(!raf) raf=requestAnimationFrame(loop);
@@ -551,9 +553,9 @@
     document.documentElement.addEventListener('mouseleave',()=>{ dot.style.opacity=ring.style.opacity='0'; });
     // first match wins, so the most specific rules come first
     const rules=[
-      ['.nav-links a, #theme-toggle','is-nav',''],
+      ['.btn, button, .theme-toggle','is-gone',''],
+      ['.nav-links a','is-nav',''],
       ['a[download]','is-cta','Download'],
-      ['.btn-fill','is-cta','Go'],
       ['.entry-readlink[href]','is-cta','View →'],
       ['a[href^="http"]','is-cta','Open ↗'],
       ['.work-card, .feature-card','is-hover','View'],
