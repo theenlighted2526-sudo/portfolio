@@ -27,7 +27,8 @@
     background-image:radial-gradient(circle, rgba(20,20,20,.18) 0 .6px, transparent 1.3px);
     background-size:30px 30px; background-attachment:fixed;
   }
-  .ds-nav{ position:sticky; top:0; z-index:50; }
+  .ds-nav{ position:sticky; top:0; z-index:50; background:color-mix(in srgb, #0a0a0a 88%, transparent); }
+  [data-theme="light"] .ds-nav{ background:color-mix(in srgb, #e6e5e1 88%, transparent); }
   /* a wider frame: more room on large screens, slimmer side gutters on laptops */
   :root{ --layout-max:1440px; }
   @media (min-width: 1021px){ :root{ --space-gutter:20px; } }
