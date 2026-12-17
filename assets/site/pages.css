@@ -1,0 +1,50 @@
+/* Tanmay P. Portfolio — inner pages in the homepage's frame.
+   Loaded last on work, lab, about and the case studies: places their own layouts inside the same
+   hairline frame as the homepage and swaps the old orange for the iridescent highlights. */
+
+/* ---------- The frame: the same width and gutters as the homepage ---------- */
+.wrap{ max-width:var(--layout-max); margin:0 auto; padding:0 var(--space-gutter); }
+:root{ --nav-top:var(--layout-nav); }
+@media (hover:hover) and (min-width:721px){ :root{ --nav-top:calc(var(--layout-nav) + var(--rl)); } }
+
+/* ---------- Case studies: the menu and the story sit in one framed panel ---------- */
+.stage{ width:calc(min(100%, var(--layout-max)) - 2 * var(--space-gutter)); margin:32px auto 0; border:1px solid var(--line);
+  background:color-mix(in srgb, var(--bg) 55%, transparent); }
+.stage > main{ padding-bottom:0; min-width:0; }
+.toc-panel{ background:transparent; width:auto; }
+@media (min-width:981px){ .toc-panel{ top:var(--nav-top); height:calc(100vh - var(--nav-top)); border-right:1px solid var(--line); } }
+/* "next case study" closes the frame: a panel attached under the story, its card a plain cell */
+.next-project{ width:calc(min(100%, var(--layout-max)) - 2 * var(--space-gutter)); margin:0 auto; padding:40px; border:1px solid var(--line); border-top:none;
+  background:color-mix(in srgb, var(--bg) 55%, transparent); }
+.next-project a.card{ border-radius:0; background:transparent; transition:background-color .25s ease, border-color .25s ease, transform .25s ease; }
+.next-project a.card:hover{ background:var(--chrome-bg); transform:none; }
+@media (max-width:720px){ .next-project{ padding:24px 20px; } }
+/* the title block takes the hero's darker surface, like the top of the homepage */
+.case-head{ background:var(--chrome-bg); -webkit-backdrop-filter:var(--chrome-blur); backdrop-filter:var(--chrome-blur); }
+.case-head h1{ color:var(--fg); }
+
+/* ---------- Iridescent highlights in place of the old orange ---------- */
+.case-eyebrow{ background-image:var(--holo-ink); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; width:fit-content; }
+.case-eyebrow::before, .toc-link.is-active::before, .tldr .k::before, .ledger-label .bar, .progress-bar{ background:var(--holo); border-color:transparent; }
+.case-col-card.is-chosen{ border-color:var(--holo-pink); box-shadow:var(--glow-signal); }
+.next-project a.card:hover{ border-color:var(--holo-pink); }
+.hmw{ border-left-color:var(--holo-sky); }
+.yes::before{ color:var(--holo-sky); }
+
+/* ---------- Lab and About: the page sits in one framed panel, its title on the hero's darker surface ---------- */
+main:has(> .lab-canvas), main:has(> .manual){ width:calc(min(100%, var(--layout-max)) - 2 * var(--space-gutter)); margin:32px auto 0; padding-bottom:0;
+  border:1px solid var(--line); background:color-mix(in srgb, var(--bg) 55%, transparent); }
+.lab-title-wrap{ background:var(--chrome-bg); -webkit-backdrop-filter:var(--chrome-blur); backdrop-filter:var(--chrome-blur); border-bottom:1px solid var(--line); }
+main:has(> .manual){ padding:0 24px; }
+@media (max-width:720px){ main:has(> .manual){ padding:0; } }
+/* the old blue accent follows the highlights too */
+:root, [data-theme="dark"]{ --moss:var(--holo-sky); --electric:var(--holo-sky); }
+[data-theme="light"]{ --moss:var(--ink-1); --electric:var(--ink-1); }
+.manual-title .version{ background:var(--holo); color:#141414; }
+/* filled buttons wear the gradient, like the homepage's */
+.case-actions a.fill{ background:var(--holo); background-size:160% 100%; background-position:0 0; border-color:transparent; color:#141414; transition:background-position .5s ease, box-shadow .25s ease; }
+.case-actions a.fill:hover{ background:var(--holo); background-size:160% 100%; background-position:100% 0; border-color:transparent; color:#141414; }
+
+/* ---------- Work: the project list on the left sticks under the nav, like a case study's menu ---------- */
+.titles-panel{ background:transparent; }
+@media (min-width:981px){ .titles-panel{ top:var(--nav-top); height:calc(100vh - var(--nav-top)); } }

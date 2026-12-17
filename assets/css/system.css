@@ -1,7 +1,9 @@
-/* Tanmay P. Portfolio — shared design system layer.
+/* Tanmay P. Portfolio — bridge for the inner pages' own styles.
    Loaded after each page's own <style>, so it re-points the old variable names
    (paper, ink, stone, signal, moss…) to the design system tokens and restyles
-   the shared components. Dark is the default theme; light is [no data-theme]. */
+   the shared components. The page chrome (nav, background, footer, colour) comes
+   from /assets/site/site.css and pages.css, loaded after this file.
+   The theme is always written out: data-theme="dark" (default) or "light". */
 
 /* ---------- Tokens: light ---------- */
 :root{
@@ -40,12 +42,6 @@ body{ font-weight:400; letter-spacing:-0.005em; }
 ::selection{ background:var(--signal); color:var(--on-signal); }
 :focus-visible{ outline:2px solid var(--signal); outline-offset:3px; }
 [data-theme="dark"] .entry-visual{ background:var(--surface); }
-
-/* ---------- Nav ---------- */
-nav{ background:color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filter:blur(12px); }
-.nav-links a.active{ color:var(--ink); }
-.nav-links a.active::before{ content:''; position:absolute; left:-11px; top:5px; width:5px; height:5px; background:var(--signal); }
-.theme-toggle{ border-radius:2px; border-color:var(--line-strong); }
 
 /* ---------- Buttons and links ---------- */
 .btn{ font-weight:500; border-color:var(--line-strong); }
@@ -94,78 +90,7 @@ nav{ background:color-mix(in srgb, var(--paper) 82%, transparent); backdrop-filt
 .toc-link.is-active{ color:var(--ink); background:var(--shadow-soft); }
 .toc-link.is-active::before{ background:var(--signal); border-color:var(--signal); }
 
-/* ---------- Page background: dot grid, fibre grain, vignette ----------
-   A fixed layer (#backdrop, present on every page) carries a 30px dot grid,
-   a soft fibre texture over fine grain, a lift up and to the right of
-   centre, and a vignette that darkens the edges, the left side most. */
-:root{
-  --bd-dot:rgba(20,20,20,.20);
-  --bd-fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.09' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 -.14 .032'/%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  --bd-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .10 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --bd-lift:rgba(255,255,255,.55);
-  --bd-edge:rgba(0,0,0,.06);
-  --bd-corner:rgba(0,0,0,.08);
-}
-[data-theme="dark"]{
-  --bd-dot:rgba(255,255,255,.38);
-  --bd-fibre:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='turbulence' baseFrequency='.09' numOctaves='3' seed='7' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 -.26 .06'/%3E%3CfeGaussianBlur stdDeviation='.7'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23f)'/%3E%3C/svg%3E");
-  --bd-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .12 -.02'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --bd-lift:rgba(255,255,255,.055);
-  --bd-edge:rgba(0,0,0,.6);
-  --bd-corner:rgba(0,0,0,.45);
-}
-body{ background:var(--paper); }
-#backdrop{
-  opacity:1;
-  background-image:
-    radial-gradient(circle, var(--bd-dot) 0 .6px, transparent 1.3px),
-    linear-gradient(90deg, var(--bd-edge) 0%, color-mix(in srgb, var(--bd-edge) 40%, transparent) 18%, transparent 40%, transparent 88%, color-mix(in srgb, var(--bd-edge) 50%, transparent) 100%),
-    radial-gradient(130% 110% at 62% 38%, transparent 45%, var(--bd-corner) 100%),
-    var(--bd-fibre),
-    var(--bd-grain),
-    radial-gradient(65% 75% at 66% 36%, var(--bd-lift), transparent 75%);
-  background-size:30px 30px, 100% 100%, 100% 100%, 320px 320px, 200px 200px, 100% 100%;
-  background-position:15px 15px, 0 0, 0 0, 0 0, 0 0, 0 0;
-  background-repeat:repeat, no-repeat, no-repeat, repeat, repeat, no-repeat;
-}
-/* Dark theme: the reference image itself, stretched to cover the viewport. */
-[data-theme="dark"] #backdrop{
-  background-image:url("../img/page-background.webp");
-  background-size:cover; background-position:center; background-repeat:no-repeat;
-}
-/* ---------- Background glows: iridescent, not orange ----------
-   Sky, peach and pink from the holo gradient, low and soft on the ground.
-   Replaces the orange blooms on the homepage and in the footer. */
-:root{ --holo-sky:#9fd4ff; --holo-peach:#ffc6a8; --holo-pink:#f7a6c8; --holo-a:42%; --holo-b:30%; }
-[data-theme="dark"]{ --holo-a:34%; --holo-b:22%; }
-#bg-gradient .bloom-a{
-  background:
-    radial-gradient(28% 42% at 30% 62%, color-mix(in srgb, var(--holo-sky) var(--holo-a), transparent) 0%, transparent 70%),
-    radial-gradient(28% 42% at 52% 66%, color-mix(in srgb, var(--holo-peach) var(--holo-a), transparent) 0%, transparent 70%),
-    radial-gradient(28% 42% at 72% 60%, color-mix(in srgb, var(--holo-pink) var(--holo-a), transparent) 0%, transparent 70%);
-}
-#bg-gradient .bloom-b{
-  background:
-    radial-gradient(45% 50% at 40% 50%, color-mix(in srgb, var(--holo-sky) var(--holo-b), transparent) 0%, transparent 70%),
-    radial-gradient(40% 45% at 65% 55%, color-mix(in srgb, var(--holo-pink) var(--holo-b), transparent) 0%, transparent 70%);
-}
-
-/* ---------- Footer: always dark, grid + orange bloom ---------- */
-:root footer{
-  --paper:#ededed; --ink:#0a0a0b; --stone:#8a8a8a; --body-text:#a3a3a3; --line:rgba(255,255,255,0.10); --signal:#ff5a1f;
-  --accent-grad:linear-gradient(90deg, #7a1e0c 0%, #d23d12 40%, #ff5a1f 70%, #7c89ff 100%);
-  position:relative; isolation:isolate; overflow:hidden; color:#ededed;
-  background-color:var(--footer-bg);
-  background-image:linear-gradient(rgba(255,255,255,0.045) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.045) 1px, transparent 1px);
-  background-size:var(--layout-grid) var(--layout-grid);
-}
-:root footer::before{ content:''; position:absolute; inset:0; z-index:-1; pointer-events:none;
-  background:
-    radial-gradient(30% 60% at 70% 115%, rgba(159,212,255,0.22), transparent 70%),
-    radial-gradient(30% 60% at 84% 118%, rgba(255,198,168,0.22), transparent 70%),
-    radial-gradient(30% 60% at 98% 112%, rgba(247,166,200,0.22), transparent 70%); }
-.footer-head .accent{ font-family:var(--accent-font); font-weight:500; letter-spacing:-0.02em; color:#ff5a1f; }
-.footer-back:hover{ color:#ff5a1f; border-color:#ff5a1f; }
+/* ---------- Status ledger ---------- */
 .ledger-row .k{ text-transform:uppercase; letter-spacing:0.1em; font-size:11px; }
 
 /* ---------- Type layer (generated from each page's font rules) ---------- */
