@@ -31,8 +31,8 @@
   /* ---------- Framed panel grid (hero + how I work) ---------- */
   .frame{ border:1px solid var(--line); background:color-mix(in srgb, var(--bg) 55%, transparent); }
   .hero{ padding-top:32px; }
-  .hero-grid{ display:block; }
-  .hg-main{ padding:72px 56px; }
+  .hero-grid{ display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); }
+  .hg-main{ padding:72px 56px; border-right:1px solid var(--line); }
   .hero-copy{ max-width:700px; container-type:inline-size; }
   .hg-main .hero-title{ font-size:clamp(31px, 8.8cqi, 70px); color:var(--fg); margin-top:22px; }
   .hg-main .hero-title .hl{ color:var(--signal); }
@@ -48,8 +48,42 @@
   .type-line .caret{ display:inline-block; width:3px; height:.86em; margin-left:4px; vertical-align:-.04em; background:var(--holo);
     border-radius:1px; box-shadow:0 0 10px rgba(247,166,200,.45); animation:caretBlink .9s steps(1) infinite; }
   @keyframes caretBlink{ 50%{ opacity:0; } }
-  .hero-copy{ max-width:900px !important; }
-  .hg-main .hero-title{ font-size:clamp(34px, 7.4cqi, 76px) !important; }
+  .hero-copy{ max-width:none !important; }
+  .hg-main .hero-title{ font-size:clamp(34px, 10.2cqi, 72px) !important; }
+
+  /* ---------- Hero orb: a glass sphere whose eyes follow the cursor ---------- */
+  :root{ --ob-in1:#55556a; --ob-in2:#33333d; --ob-ring:#ffffff; --ob-ring-glow:rgba(255,255,255,.75); }
+  [data-theme="light"]{ --ob-in1:#a9acbf; --ob-in2:#8d90a5; --ob-ring:#7d8296; --ob-ring-glow:rgba(159,212,255,.6); }
+  .hg-orb{ position:relative; min-height:520px; overflow:hidden; --d:clamp(200px, 21vw, 290px);
+    background:radial-gradient(60% 50% at 50% 50%, color-mix(in srgb, var(--holo-sky) 6%, transparent), transparent 70%); }
+  .ob{ position:absolute; left:50%; top:47%; width:var(--d); height:var(--d); margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2); animation:obFloat 7s ease-in-out infinite; }
+  @keyframes obFloat{ 50%{ transform:translateY(-10px); } }
+  .ob-ball{ position:absolute; inset:0; z-index:2; border-radius:50%; overflow:hidden;
+    background:radial-gradient(circle at 30% 24%, rgba(255,255,255,.30), transparent 40%),
+      radial-gradient(circle at 24% 72%, rgba(255,214,170,.38), transparent 42%),
+      radial-gradient(circle at 82% 22%, rgba(159,212,255,.42), transparent 38%),
+      radial-gradient(circle at 80% 82%, rgba(247,166,200,.36), transparent 40%),
+      radial-gradient(circle at 50% 48%, var(--ob-in1), var(--ob-in2) 60%, var(--ob-in1));
+    box-shadow:inset 0 0 26px rgba(255,255,255,.6), inset 0 0 70px rgba(255,255,255,.12),
+      0 0 36px rgba(220,232,255,.32), 0 0 110px rgba(196,186,240,.22); }
+  .ob-rim{ position:absolute; inset:0; border-radius:50%; mix-blend-mode:screen; opacity:.95; filter:blur(4px);
+    background:conic-gradient(from 210deg, #ffe0b0, #ffffff 12%, #9fd4ff 28%, #c4baf0 45%, #f7a6c8 62%, #ffc6a8 78%, #ffe0b0);
+    -webkit-mask:radial-gradient(closest-side, transparent 80%, #000 96%); mask:radial-gradient(closest-side, transparent 80%, #000 96%); }
+  .ob-face{ position:absolute; left:50%; top:44%; display:flex; gap:calc(var(--d) * .085); transform:translate(-50%,-50%); will-change:transform; }
+  .ob-face i{ display:block; width:calc(var(--d) * .155); height:calc(var(--d) * .215); border-radius:50%; background:#fff;
+    box-shadow:0 0 14px rgba(255,255,255,.95), 0 0 36px rgba(255,255,255,.45); transform:rotate(-6deg); transition:transform .12s ease; }
+  .ob-face.blink i{ transform:rotate(-6deg) scaleY(.08); }
+  .ob-ring{ position:absolute; left:50%; top:50%; width:calc(var(--d) * 1.95); transform:translate(-50%,-50%); overflow:visible; pointer-events:none; }
+  .ob-ring ellipse{ fill:none; stroke:var(--ob-ring); stroke-width:1.6; }
+  .ob-back{ z-index:1; opacity:.5; }
+  .ob-front{ z-index:3; filter:drop-shadow(0 0 3px var(--ob-ring-glow)); }
+  .ob-dots circle{ fill:#fff; filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgba(255,220,180,.8)); transition:opacity .2s; }
+  [data-theme="light"] .ob-dots circle{ fill:#fff; filter:drop-shadow(0 0 2px #7d8296) drop-shadow(0 0 8px rgba(159,212,255,.9)); }
+  .ob-shadow{ position:absolute; left:50%; top:calc(47% + var(--d) * .78); width:calc(var(--d) * 1.25); height:40px; transform:translateX(-50%);
+    background:radial-gradient(closest-side, rgba(159,212,255,.85), rgba(196,186,240,.5) 45%, rgba(255,198,168,.25) 70%, transparent);
+    filter:blur(9px); animation:obShadow 7s ease-in-out infinite; }
+  @keyframes obShadow{ 50%{ transform:translateX(-50%) scale(.88); opacity:.75; } }
+  @media (prefers-reduced-motion: reduce){ .ob, .ob-shadow{ animation:none; } }
 
   /* ---------- Figma-style rulers, in the new look ---------- */
   :root{ --rl:20px; }
@@ -210,7 +244,9 @@
 
   /* ---------- Responsive ---------- */
   @media (max-width: 1020px){
-    .hg-main{ padding:48px 32px 40px; }
+    .hero-grid{ grid-template-columns:1fr; }
+    .hg-main{ padding:48px 32px 40px; border-right:none; border-bottom:1px solid var(--line); }
+    .hg-orb{ min-height:400px; --d:220px; }
     .st-side{ padding:28px 28px; }
   }
   @media (max-width: 860px){
@@ -224,6 +260,7 @@
     :root{ --space-gutter:20px; --space-section:56px; }
     .hero{ padding-top:16px; }
     .hg-main{ padding:40px 20px 32px; }
+    .hg-orb{ min-height:330px; --d:170px; }
     .st-layer .conn{ display:none; }
     .stack{ display:flex; flex-direction:column; }
     .stack .st-side[aria-hidden]{ display:none; }
@@ -310,6 +347,14 @@
           <a href="/Tanmay_Padekar_Resume_HCI.pdf" download class="btn btn-ghost">Download résumé</a>
         </div>
         </div>
+      </div>
+      <div class="hg-orb" aria-hidden="true">
+        <div class="ob">
+          <svg class="ob-ring ob-back" viewBox="-250 -150 500 300"><g transform="rotate(-12)"><ellipse rx="232" ry="56"/></g><g class="ob-dots"><circle r="4"/><circle r="3.2"/><circle r="4.4"/></g></svg>
+          <div class="ob-ball"><div class="ob-rim"></div><div class="ob-face"><i></i><i></i></div></div>
+          <svg class="ob-ring ob-front" viewBox="-250 -150 500 300"><defs><clipPath id="ob-front-half"><rect x="-270" y="0" width="540" height="170" transform="rotate(-12)"/></clipPath></defs><g clip-path="url(#ob-front-half)"><ellipse rx="232" ry="56" transform="rotate(-12)"/></g><g class="ob-dots"><circle r="4"/><circle r="3.2"/><circle r="4.4"/></g></svg>
+        </div>
+        <div class="ob-shadow"></div>
       </div>
     </div>
   </div></section>
@@ -567,6 +612,41 @@
       ring.className='cur-ring'+(hit?' '+hit[1]:''); label.textContent=hit?hit[2]:'';
       dot.classList.toggle('is-hidden',!!hit);
     });
+  }
+
+  // Hero orb: the eyes follow the cursor (or wander when it's away), blink now and then,
+  // and three lights travel slowly around the ring
+  {
+    const stage=document.querySelector('.hg-orb'), ball=stage.querySelector('.ob-ball'), face=stage.querySelector('.ob-face');
+    const backDots=[...stage.querySelectorAll('.ob-back .ob-dots circle')], frontDots=[...stage.querySelectorAll('.ob-front .ob-dots circle')];
+    const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const RX=232, RY=56, A=-12*Math.PI/180, ca=Math.cos(A), sa=Math.sin(A), base=[.5,2.6,4.4];
+    let px=null, py=null, lastMove=-1e9, fx=0, fy=0, raf=0, visible=true, t0=performance.now();
+    addEventListener('pointermove',e=>{ px=e.clientX; py=e.clientY; lastMove=performance.now(); },{passive:true});
+    const frame=now=>{
+      raf=0; const t=(now-t0)/1000, r=ball.getBoundingClientRect(), D=r.width, cx=r.left+D/2, cy=r.top+D/2;
+      let dx, dy;
+      if(px!==null && now-lastMove<4000){ dx=px-cx; dy=py-cy; }
+      else { dx=Math.sin(t*.45)*D*.9; dy=Math.sin(t*.31+1)*D*.4; }      // idle: look around slowly
+      const dist=Math.hypot(dx,dy)||1, k=Math.min(1,dist/(D*1.6));
+      const tx=dx/dist*k*D*.17, ty=dy/dist*k*D*.13;
+      fx+=(tx-fx)*.12; fy+=(ty-fy)*.12;
+      const sx=1-Math.abs(fx)/(D*.17)*.18, sy=1-Math.abs(fy)/(D*.13)*.1;
+      face.style.transform=`translate(calc(-50% + ${fx.toFixed(1)}px), calc(-50% + ${fy.toFixed(1)}px)) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
+      base.forEach((b,i)=>{ const a=b+(calm?0:t*(2*Math.PI/26)), x=RX*Math.cos(a), y=RY*Math.sin(a);
+        const X=(x*ca-y*sa).toFixed(1), Y=(x*sa+y*ca).toFixed(1), front=Math.sin(a)>0;
+        for(const [d,show] of [[backDots[i],!front],[frontDots[i],front]]){ d.setAttribute('cx',X); d.setAttribute('cy',Y); d.style.opacity=show?1:0; } });
+      if(visible && !document.hidden) raf=requestAnimationFrame(frame);
+    };
+    const go=()=>{ if(!raf && visible && !document.hidden) raf=requestAnimationFrame(frame); };
+    new IntersectionObserver(es=>{ visible=es[0].isIntersecting; go(); }).observe(stage);
+    document.addEventListener('visibilitychange',go);
+    // blink every few seconds
+    const blink=()=>{ face.classList.add('blink'); setTimeout(()=>face.classList.remove('blink'),140);
+      if(Math.random()<.25) setTimeout(()=>{ face.classList.add('blink'); setTimeout(()=>face.classList.remove('blink'),130); },300);
+      setTimeout(blink,3200+Math.random()*3200); };
+    setTimeout(blink,2400);
+    go();
   }
 
   // How I work: build the isometric stack, then light one layer at a time
