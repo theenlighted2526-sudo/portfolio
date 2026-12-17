@@ -882,45 +882,74 @@
     // scrolling past the hero wakes it too, so nobody reads the whole site in grey
     new IntersectionObserver(es=>{ const e=es[0];
       if(!awake && e.intersectionRatio<.4 && e.boundingClientRect.top<0) wake(); },{threshold:[0,.4]}).observe(stage);
-    // Moons: past the hero, the ring's three lights leave the orb and keep the cursor company,
-    // circling it on a small tilted ellipse like the ring's; back at the hero they fly home
+    // Moons: once the hero is mostly scrolled away, the ring's three lights leave the orb one after another, glide
+    // along soft curves to the cursor and circle it on a small tilted ellipse like the ring's. Back at the hero they
+    // glide home in order, each landing exactly on its spot on the ring before the next arrives.
     if(!calm && matchMedia('(hover:hover) and (pointer:fine)').matches){
       const curRing=document.querySelector('.cur-ring');
       const moons=dots.map((d,i)=>{ const el=document.createElement('i'); el.className='moon'; el.setAttribute('aria-hidden','true');
         el.style.setProperty('--s',(+d.getAttribute('r')*1.9).toFixed(1)+'px'); document.body.appendChild(el);
-        return {d,el,x:0,y:0,vx:0,vy:0,ph:[0,2.1,4.2][i],sp:[1.15,.85,1.4][i],lag:[.075,.06,.05][i]}; });
-      let mode='home', mx=innerWidth*.7, my=innerHeight*.5, raf2=0, last=0;
+        return {d,el,i,st:'ring',t0:0,x:0,y:0,x0:0,y0:0,sc:1,op:1,s0:1,o0:1,ph:[0,2.1,4.2][i],sp:[.9,.7,1.1][i]}; });
+      const FLY=1150, GAP=200;                                    // flight time, and the gap between one moon and the next
+      let mode='home', mx=innerWidth*.7, my=innerHeight*.5, raf2=0, last=0, greet=false;
       addEventListener('pointermove',e=>{ mx=e.clientX; my=e.clientY; },{passive:true});
       const dotPos=d=>{ const b=d.getBoundingClientRect(); return [b.left+b.width/2,b.top+b.height/2]; };
+      const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;          // slow start, slow finish
+      const draw=m=>{ m.el.style.opacity=m.op.toFixed(2);
+        m.el.style.transform=`translate(${m.x.toFixed(1)}px,${m.y.toFixed(1)}px) translate(-50%,-50%) scale(${m.sc.toFixed(2)})`; };
+      const launch=(m,st,now)=>{ m.st=st; m.t0=now; m.x0=m.x; m.y0=m.y; m.s0=m.sc; m.o0=m.op; };
       const tick=now=>{
         raf2=0; const t=now/1000, f=last?Math.min(3,(now-last)/16.7):1; last=now;
         const big=/is-(hover|cta)/.test(curRing.className), RX=big?60:30, RY=big?48:12, A=-12*Math.PI/180, ca=Math.cos(A), sa=Math.sin(A);
-        let settled=0;
+        const orbit=m=>{ const a=t*m.sp+m.ph, ex=Math.cos(a)*RX, ey=Math.sin(a)*RY, dep=Math.sin(a)*.5+.5;
+          return [mx+ex*ca-ey*sa, my+ex*sa+ey*ca, .8+.3*dep, .65+.35*dep]; };
+        let away=0, sx=0, sy=0;
         moons.forEach(m=>{
-          let tx, ty, k, sc=1, op=1;
-          if(mode==='pet'){ const a=t*m.sp+m.ph, ex=Math.cos(a)*RX, ey=Math.sin(a)*RY, dep=Math.sin(a)*.5+.5;
-            tx=mx+ex*ca-ey*sa; ty=my+ex*sa+ey*ca; k=m.lag; sc=.8+.3*dep; op=.65+.35*dep; }
-          else { [tx,ty]=dotPos(m.d); k=.09; }
-          const damp=Math.pow(.8,f);
-          m.vx=m.vx*damp+(tx-m.x)*k*f; m.vy=m.vy*damp+(ty-m.y)*k*f; m.x+=m.vx*f; m.y+=m.vy*f;
-          m.el.style.opacity=op.toFixed(2);
-          m.el.style.transform=`translate(${m.x.toFixed(1)}px,${m.y.toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(2)})`;
-          if(mode==='home' && Math.hypot(tx-m.x,ty-m.y)<1.5 && Math.hypot(m.vx,m.vy)<.8) settled++;
+          // waiting for its turn to leave: still on the ring
+          if(m.st==='wait'){ if(now<m.t0) return; [m.x,m.y]=dotPos(m.d); m.sc=1; m.op=1; launch(m,'out',now); m.el.style.display='block'; m.d.style.opacity='0'; }
+          // waiting for its turn to come home: keeps circling the cursor
+          if(m.st==='queue' && now>=m.t0) launch(m,'in',now);
+          if(m.st==='ring') return;
+          const O=orbit(m);
+          if(m.st==='out'||m.st==='in'){
+            const u=Math.min(1,(now-m.t0)/FLY), e=ease(u), home=m.st==='in';
+            const [tx,ty]=home?dotPos(m.d):[O[0],O[1]];
+            const dx=tx-m.x0, dy=ty-m.y0, side=(m.i%2?1:-1)*.2;      // a gentle arc, alternating sides
+            const qx=(m.x0+tx)/2-dy*side, qy=(m.y0+ty)/2+dx*side;
+            m.x=(1-e)*(1-e)*m.x0+2*(1-e)*e*qx+e*e*tx; m.y=(1-e)*(1-e)*m.y0+2*(1-e)*e*qy+e*e*ty;
+            const s1=home?1:O[2], o1=home?1:O[3];
+            m.sc=m.s0+(s1-m.s0)*e+.3*Math.sin(Math.PI*e); m.op=m.o0+(o1-m.o0)*e;
+            if(u>=1){
+              if(home){ m.st='ring'; m.el.style.display='none'; m.d.style.transition='none'; m.d.style.opacity='';
+                requestAnimationFrame(()=>{ m.d.style.transition=''; }); return; }
+              m.st='pet';
+            }
+          } else {                                                    // circling the cursor: follow smoothly, no bounce
+            const k=1-Math.pow(1-.14,f); m.x+=(O[0]-m.x)*k; m.y+=(O[1]-m.y)*k; m.sc+=(O[2]-m.sc)*k; m.op+=(O[3]-m.op)*k;
+          }
+          draw(m); away++; sx+=m.x; sy+=m.y;
         });
-        watch=[moons.reduce((a,m)=>a+m.x,0)/moons.length, moons.reduce((a,m)=>a+m.y,0)/moons.length];
-        // all home: hand back to the ring, and the orb is pleased to see them
-        if(mode==='home' && settled===moons.length){ moons.forEach(m=>{ m.el.style.display='none'; m.d.style.opacity=''; }); last=0; watch=null; happyAt=performance.now(); return; }
+        watch=away?[sx/away,sy/away]:null;
+        if(!away && mode==='home' && moons.every(m=>m.st==='ring')){ last=0; if(greet){ greet=false; happyAt=performance.now(); } return; }
         raf2=requestAnimationFrame(tick);
       };
       const run=()=>{ if(!raf2) raf2=requestAnimationFrame(tick); };
-      const leave=()=>{ if(mode==='pet') return; mode='pet';
-        moons.forEach(m=>{ if(m.el.style.display!=='block'){ [m.x,m.y]=dotPos(m.d); m.vx=m.vy=0; m.el.style.display='block'; } m.d.style.opacity='0'; }); run(); };
-      const back=()=>{ if(mode==='home') return; mode='home'; run(); };
-      // they set off once the orb has scrolled up near the top of the screen (still in view, so it can watch them go),
-      // and come home when it's back down a little lower (the gap keeps them from flickering at the edge)
+      const leave=()=>{ if(mode==='pet') return; mode='pet'; const now=performance.now(); let n=0;
+        moons.forEach(m=>{
+          if(m.st==='ring'){ m.st='wait'; m.t0=now+n++*GAP; }
+          else if(m.st==='in') launch(m,'out',now);                 // turned back mid-flight
+          else if(m.st==='queue') m.st='pet';
+        }); run(); };
+      const back=()=>{ if(mode==='home') return; mode='home'; greet=true; const now=performance.now(); let n=0;
+        moons.forEach(m=>{
+          if(m.st==='wait') m.st='ring';                             // never left
+          else if(m.st==='pet'||m.st==='out'){ m.st='queue'; m.t0=now+n++*GAP; }
+        }); run(); };
+      // they set off once the orb has mostly scrolled away, and come home when it's back in view
+      // (the gap between the two points keeps them from flickering at the edge)
       let sq=0;
       const check=()=>{ sq=0; if(!awake) return; const b=ball.getBoundingClientRect(), c=(b.top+b.bottom)/2;
-        if(c<innerHeight*.3) leave(); else if(c>innerHeight*.38) back(); };
+        if(c<innerHeight*.12) leave(); else if(c>innerHeight*.22) back(); };
       addEventListener('scroll',()=>{ if(!sq) sq=requestAnimationFrame(check); },{passive:true});
       check();
     }
