@@ -715,10 +715,12 @@
       ['.btn, button, .theme-toggle','is-gone',''],
       ['.ob','is-orb',''],
       ['.nav-links a','is-nav',''],
+      // anything inside a project card, its links included, gets the small cursor
+      ['.work-card a[target="_blank"]','is-card','Try ↗'],
+      ['.work-card','is-card','View'],
       ['a[download]','is-cta','Download'],
       ['.entry-readlink[href]','is-cta','View →'],
       ['a[href^="http"]','is-cta','Open ↗'],
-      ['.work-card','is-card','View'],
       ['.feature-card','is-hover','View'],
       ['a[href^="#"], .btn-ghost','is-hover','Go'],
       ['a, button','is-hover','Open']
