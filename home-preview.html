@@ -743,7 +743,7 @@
     for(let j=0;j<=14;j++) CL.push([(CLL-CLT)-2*(CLL-CLT)*j/14, CLT]);
     for(let j=1;j<8;j++){ const t=Math.PI/2+Math.PI*j/8; CL.push([-(CLL-CLT)+CLT*Math.cos(t), CLT*Math.sin(t)]); }
     const ob=stage.querySelector('.ob');
-    let awake=false, wakeAt=-1e9, happyAt=-1e9, spin=0, lastNow=null;
+    let awake=false, wakeAt=-1e9, happyAt=-1e9, spin=0, lastNow=null, watch=null;   // watch: where the moons are, while they're away
     const dots=[...stage.querySelectorAll('.ob-dots circle')];
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
     // paint the glass once per size/theme: dark see-through middle, bright fresnel edge,
@@ -791,7 +791,8 @@
     const frame=now=>{
       raf=0; const t=(now-t0)/1000, r=ball.getBoundingClientRect(), D=r.width, cx=r.left+D/2, cy=r.top+D/2;
       let dx, dy;
-      if(px!==null && now-lastMove<4000){ dx=px-cx; dy=py-cy; }
+      if(watch){ dx=watch[0]-cx; dy=watch[1]-cy; }                         // keep an eye on the moons while they're away
+      else if(px!==null && now-lastMove<4000){ dx=px-cx; dy=py-cy; }
       else { dx=Math.sin(t*.45)*D*.9; dy=Math.sin(t*.31+1)*D*.4; }      // idle: look around slowly
       const dist=Math.hypot(dx,dy)||1, k=Math.min(1,dist/(D*1.6));
       let tx=dx/dist*k*D*.3, ty=dy/dist*k*D*.22;
@@ -871,6 +872,7 @@
       awake=true; wakeAt=performance.now(); ob.classList.remove('is-asleep'); stage.classList.add('is-awake');
       document.documentElement.classList.remove('site-asleep');
       if(!calm) ripple();
+      setTimeout(()=>dispatchEvent(new Event('scroll')),60);   // let the moons check where the page is
       ob.setAttribute('aria-label','Poke the orb'); setLabel('Poke');
       setTimeout(()=>{ blinkAt=performance.now(); },1900);
       go();
@@ -905,15 +907,22 @@
           m.el.style.transform=`translate(${m.x.toFixed(1)}px,${m.y.toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(2)})`;
           if(mode==='home' && Math.hypot(tx-m.x,ty-m.y)<1.5 && Math.hypot(m.vx,m.vy)<.8) settled++;
         });
-        if(mode==='home' && settled===moons.length){ moons.forEach(m=>{ m.el.style.display='none'; m.d.style.opacity=''; }); last=0; return; }
+        watch=[moons.reduce((a,m)=>a+m.x,0)/moons.length, moons.reduce((a,m)=>a+m.y,0)/moons.length];
+        // all home: hand back to the ring, and the orb is pleased to see them
+        if(mode==='home' && settled===moons.length){ moons.forEach(m=>{ m.el.style.display='none'; m.d.style.opacity=''; }); last=0; watch=null; happyAt=performance.now(); return; }
         raf2=requestAnimationFrame(tick);
       };
       const run=()=>{ if(!raf2) raf2=requestAnimationFrame(tick); };
       const leave=()=>{ if(mode==='pet') return; mode='pet';
         moons.forEach(m=>{ if(m.el.style.display!=='block'){ [m.x,m.y]=dotPos(m.d); m.vx=m.vy=0; m.el.style.display='block'; } m.d.style.opacity='0'; }); run(); };
       const back=()=>{ if(mode==='home') return; mode='home'; run(); };
-      new IntersectionObserver(es=>{ const e=es[0]; if(!awake) return;
-        if(!e.isIntersecting && e.boundingClientRect.top<0) leave(); else if(e.intersectionRatio>=.25) back(); },{threshold:[0,.25]}).observe(stage);
+      // they set off once the orb has scrolled up near the top of the screen (still in view, so it can watch them go),
+      // and come home when it's back down a little lower (the gap keeps them from flickering at the edge)
+      let sq=0;
+      const check=()=>{ sq=0; if(!awake) return; const b=ball.getBoundingClientRect(), c=(b.top+b.bottom)/2;
+        if(c<innerHeight*.3) leave(); else if(c>innerHeight*.38) back(); };
+      addEventListener('scroll',()=>{ if(!sq) sq=requestAnimationFrame(check); },{passive:true});
+      check();
     }
     go();
   }
