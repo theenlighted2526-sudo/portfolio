@@ -272,6 +272,11 @@
   .cells > .work-card:hover, .cells > .feature-card:hover{ background:var(--wash) !important; }
   /* selected work: the card under the cursor drops to the hero's near-black */
   .cells > .work-card:hover{ background:var(--hero-bg) !important; }
+  /* ...and its result numbers light up with a soft iridescent glow */
+  .work-card .entry-result .num{ transition:filter .35s ease; }
+  .work-card:hover .entry-result .num{ filter:brightness(1.15) drop-shadow(0 0 6px color-mix(in srgb, var(--holo-pink) 60%, transparent)) drop-shadow(0 0 18px color-mix(in srgb, var(--holo-sky) 45%, transparent)); }
+  [data-theme="light"] .work-card:hover .entry-result .num{ filter:drop-shadow(0 0 6px color-mix(in srgb, var(--ink-3) 50%, transparent)) drop-shadow(0 0 18px color-mix(in srgb, var(--ink-1) 38%, transparent)); }
+  @media (prefers-reduced-motion: reduce){ .work-card .entry-result .num{ transition:none; } }
   .cells > .stat-row-cell, .stat-row.cells > div{ padding:36px 40px; }
   .tool-grid.cells > .tool-tile{ padding:26px 12px; }
   .tool-grid.cells > .tool-tile:hover{ background:var(--wash) !important; }
