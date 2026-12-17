@@ -1,0 +1,211 @@
+/* Tanmay P. Portfolio — the shared look of every page: page ground and grain, nav surface, rulers,
+   cursor, framed panels and hairline cells, iridescent highlights and the footer ring.
+   Loads after tokens.css and bundle.css. Page-specific styles stay in each page. */
+
+/* ======== Page ground, grain, nav surface, frame width ======== */
+  /* ---------- Page ground: the reference image in dark, dot grid in light ---------- */
+  html{ scroll-behavior:smooth; }
+  body{ background:var(--bg) url("/assets/img/page-background.webp") center / cover fixed no-repeat; }
+  /* fine film grain over the whole page, static, too faint to touch the text */
+  body::after{ content:''; position:fixed; inset:0; z-index:800; pointer-events:none; opacity:.15;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 1.6 -.55'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    background-size:180px 180px; }
+  [data-theme="light"] body::after{ filter:invert(1); opacity:.11; }
+  [data-theme="light"] body{
+    background-image:radial-gradient(circle, rgba(20,20,20,.18) 0 .6px, transparent 1.3px);
+    background-size:30px 30px; background-attachment:fixed;
+  }
+  /* the navbar and the hero share one solid surface, so they read as the same piece */
+  :root{ --chrome-bg:#080808; --chrome-blur:blur(12px); }
+  [data-theme="light"]{ --chrome-bg:#dbdad5; }
+  .ds-nav{ position:sticky; top:0; z-index:50; background:var(--chrome-bg); -webkit-backdrop-filter:var(--chrome-blur); backdrop-filter:var(--chrome-blur); }
+  /* a little inset from the frame's edges on both sides */
+  .ds-nav .wrap{ padding-inline:calc(var(--space-gutter) + 20px); }
+  @media (max-width: 720px){ .ds-nav .wrap{ padding-inline:calc(var(--space-gutter) + 6px); } }
+  /* a wider frame: more room on large screens, slimmer side gutters on laptops */
+  :root{ --layout-max:1440px; }
+  @media (min-width: 1021px){ :root{ --space-gutter:20px; } }
+  main{ padding-bottom:var(--space-section); }
+  section{ scroll-margin-top:calc(var(--layout-nav) + 16px); }
+
+/* ======== Figma-style rulers and custom cursor ======== */
+  /* ---------- Figma-style rulers, in the new look ---------- */
+  :root{ --rl:20px; }
+  @media (hover:hover) and (min-width:721px){
+    body{ padding-left:var(--rl); padding-top:var(--rl); }
+    .ds-nav{ top:var(--rl) !important; }
+  }
+  .rl{ position:fixed; z-index:900; pointer-events:none; background:color-mix(in srgb, var(--bg) 88%, transparent); backdrop-filter:blur(10px); }
+  .rl-h{ top:0; left:0; right:0; height:var(--rl); border-bottom:1px solid var(--line); }
+  .rl-v{ top:0; left:0; bottom:0; width:var(--rl); border-right:1px solid var(--line); }
+  .rl-c{ top:0; left:0; width:var(--rl); height:var(--rl); z-index:901; border-right:1px solid var(--line); border-bottom:1px solid var(--line); }
+  .rl-c::after{ content:''; position:absolute; inset:6px; border-radius:50%; background:var(--holo); opacity:.85; }
+  .rl canvas{ display:block; }
+  .rl-x, .rl-y{ position:fixed; z-index:899; pointer-events:none; opacity:0; transition:opacity .2s ease; }
+  .rl-x{ top:var(--rl); bottom:0; width:1px; background:linear-gradient(180deg, var(--holo-sky), var(--holo-peach) 50%, var(--holo-pink)); }
+  .rl-y{ left:var(--rl); right:0; height:1px; background:linear-gradient(90deg, var(--holo-sky), var(--holo-peach) 50%, var(--holo-pink)); }
+  .rl-b{ position:fixed; z-index:902; pointer-events:none; opacity:0; transition:opacity .15s ease; white-space:nowrap;
+    font:500 8.5px/1 var(--mono); letter-spacing:.04em; padding:3px 4px 2px; border-radius:2px; color:#141414; background:var(--holo); }
+  .rl-bx{ top:4px; transform:translateX(-50%); }
+  .rl-by{ left:2px; transform:translateY(-50%) rotate(-90deg); }
+  .rulers-on .rl-x, .rulers-on .rl-y{ opacity:.14; }
+  [data-theme="light"] .rulers-on .rl-x, [data-theme="light"] .rulers-on .rl-y{ opacity:.3; }
+  .rulers-on .rl-b{ opacity:1; }
+  @media (hover:none), (max-width:720px){ .rl, .rl-x, .rl-y, .rl-b{ display:none; } }
+
+  /* ---------- Custom cursor (from the live site), in the new look ---------- */
+  @media (hover:hover){ *, *::before, *::after{ cursor:none !important; } }
+  .cur-dot, .cur-ring{ position:fixed; top:0; left:0; pointer-events:none; border-radius:50%; transform:translate(-50%,-50%); opacity:0; will-change:left, top; }
+  .cur-dot{ z-index:9998; width:6px; height:6px; background:var(--holo); box-shadow:0 0 8px color-mix(in srgb, var(--holo-pink) 60%, transparent); transition:opacity .2s ease, transform .08s ease; }
+  .cur-dot.is-click{ transform:translate(-50%,-50%) scale(.4); }
+  .cur-dot.is-hidden{ opacity:0 !important; }
+  /* over buttons the cursor steps aside so the button's own hover shows */
+  .cur-ring.is-gone{ opacity:0 !important; width:20px; height:20px; }
+  .cur-ring{ z-index:9999; width:36px; height:36px; border:1.5px solid color-mix(in srgb, var(--fg) 55%, transparent);
+    display:flex; align-items:center; justify-content:center;
+    transition:width .25s cubic-bezier(.65,0,.35,1), height .25s cubic-bezier(.65,0,.35,1), background .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease; }
+  .cur-ring span{ font:500 10px/1 var(--mono); letter-spacing:.08em; white-space:nowrap; opacity:0; transition:opacity .15s ease; user-select:none; }
+  .cur-ring.is-hover{ width:72px; height:72px; background:var(--fg); border-color:var(--fg); }
+  .cur-ring.is-hover span{ opacity:1; color:var(--bg); }
+  .cur-ring.is-card{ width:44px; height:44px; background:var(--fg); border-color:var(--fg); }
+  .cur-ring.is-card span{ opacity:1; color:var(--bg); font-size:8px; letter-spacing:.04em; }
+  .cur-ring.is-cta{ width:80px; height:80px; background:var(--holo); border-color:transparent; box-shadow:0 0 24px color-mix(in srgb, var(--holo-pink) 35%, transparent); }
+  .cur-ring.is-cta span{ opacity:1; color:#141414; }
+  .cur-ring.is-orb{ width:46px; height:46px; background:transparent; border-color:var(--holo-sky); }
+  .cur-ring.is-orb span{ opacity:1; color:var(--fg); position:absolute; top:calc(100% + 8px); }
+  .cur-ring.is-nav{ width:52px; height:52px; background:transparent; border-color:var(--holo-pink); }
+  /* the ring's moons, once they've left the orb to follow the cursor */
+  .moon{ position:fixed; left:0; top:0; z-index:9996; width:var(--s); height:var(--s); border-radius:50%; background:#fff; pointer-events:none; display:none; will-change:transform;
+    box-shadow:0 0 4px #fff, 0 0 10px rgba(255,220,180,.8); }
+  [data-theme="light"] .moon{ box-shadow:0 0 2px #7d8296, 0 0 8px rgba(159,212,255,.9); }
+  .cur-trail{ position:fixed; z-index:9997; width:4px; height:4px; border-radius:50%; pointer-events:none; transform:translate(-50%,-50%); animation:curTrail .5s ease forwards; }
+  @keyframes curTrail{ from{ opacity:.55; transform:translate(-50%,-50%) scale(1); } to{ opacity:0; transform:translate(-50%,-50%) scale(.2); } }
+  @media (hover:none){ .cur-dot, .cur-ring{ display:none; } }
+
+/* ======== Utilities ======== */
+  .visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
+
+/* ======== Project cards ======== */
+  /* Work: one lead project, then two side by side */
+  .work-grid{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--space-gap); }
+  .work-card{
+    position:relative; display:flex; flex-direction:column; padding:var(--space-card);
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius-card);
+    transition:border-color .25s ease, transform .25s ease;
+  }
+  .work-card:hover{ border-color:var(--line-strong); transform:translateY(-3px); }
+  .work-card .entry-visual{ margin:0 0 24px; aspect-ratio:2 / 1; }
+  .work-card .entry-heading{ margin-top:14px; }
+  .work-card .entry-description{ margin-top:12px; }
+  .work-card .entry-result{ margin-top:auto; padding-top:20px; }
+  .work-card .entry-tags{ margin-top:16px; }
+  .work-card .entry-links{ margin-top:22px; }
+  .work-card.is-lead{ grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:40px; align-items:center; }
+  .work-card.is-lead .entry-visual{ margin:0; aspect-ratio:2 / 1; }
+  .work-card.is-lead .entry-result{ margin-top:24px; }
+  /* make the whole card clickable through the heading link */
+  .work-card .entry-heading a::after{ content:''; position:absolute; inset:0; border-radius:inherit; }
+  .work-card .entry-links{ position:relative; z-index:1; }
+
+/* ======== One continuous frame: panels stacked, cells split by hairlines ======== */
+  .ds-footer{ margin-top:var(--space-section); padding-left:0; padding-right:0; }
+
+  /* ---------- One continuous frame: panels stacked, cells split by hairlines ---------- */
+  .panel{ border:1px solid var(--line); border-top:none; background:color-mix(in srgb, var(--bg) 55%, transparent); }
+  .panel.is-first{ border-top:1px solid var(--line); }
+  .block{ padding-top:0; }
+  .block .panel > .section-head{ padding:40px 40px 32px; margin:0; border-bottom:1px solid var(--line); }
+  .cells-wrap{ overflow:hidden; }
+  .cells{ margin:-1px 0 0 -1px; gap:0 !important; }
+  .cells > *{ border:0 !important; border-left:1px solid var(--line) !important; border-top:1px solid var(--line) !important;
+    border-radius:0 !important; background:transparent !important; box-shadow:none !important; transform:none !important; }
+  .cells > .work-card, .cells > .feature-card{ padding:40px; transition:background-color .25s ease; }
+  .cells > .work-card:hover, .cells > .feature-card:hover{ background:var(--wash) !important; }
+  /* selected work: the card under the cursor takes the hero's surface colour */
+  .cells > .work-card:hover{ background:var(--chrome-bg) !important; }
+  /* ...and its result numbers light up: a blurred copy of each number sits behind it and only its opacity
+     changes, so the glow fades in smoothly instead of re-drawing a shadow every frame */
+  .work-card .entry-result .num{ position:relative; isolation:isolate; }
+  .work-card .entry-result .num::before{ content:attr(data-n); position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background-image:var(--holo); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
+    filter:blur(9px); opacity:0; transform:scale(1.02); transition:opacity .6s cubic-bezier(.22,.61,.36,1); will-change:opacity; }
+  .work-card:hover .entry-result .num::before{ opacity:1; }
+  [data-theme="light"] .work-card .entry-result .num::before{ background-image:var(--holo-ink); filter:blur(8px); }
+  [data-theme="light"] .work-card:hover .entry-result .num::before{ opacity:.55; }
+  @media (prefers-reduced-motion: reduce){ .work-card .entry-result .num::before{ transition:none; } }
+  .cells > .stat-row-cell, .stat-row.cells > div{ padding:36px 40px; }
+  .tool-grid.cells > .tool-tile{ padding:26px 12px; }
+  .tool-grid.cells > .tool-tile:hover{ background:var(--wash) !important; }
+  .about.cells{ gap:0; }
+  .about.cells > *{ padding:40px; }
+  .ds-footer .wrap > *{ margin-left:41px; margin-right:41px; }
+  @media (max-width: 720px){ .ds-footer .wrap > *{ margin-left:0; margin-right:0; } }
+  .work-card.is-lead{ gap:48px; }
+  @media (max-width: 720px){
+    .block .panel > .section-head{ padding:28px 20px 22px; }
+    .cells > .work-card, .cells > .feature-card, .stat-row.cells > div, .about.cells > *{ padding:24px 20px; }
+    .work-card .entry-result{ display:grid; grid-template-columns:1fr 1fr; gap:20px; }
+  }
+
+/* ======== Iridescent highlights, sleep state, wake ripple, footer ring ======== */
+  /* ---------- Iridescent highlights: the holo gradient replaces orange ---------- */
+  /* the colour stops are registered so they can fade: the page starts in greys while the orb sleeps */
+  @property --holo-sky{ syntax:'<color>'; inherits:true; initial-value:#9fd4ff; }
+  @property --holo-peach{ syntax:'<color>'; inherits:true; initial-value:#ffc6a8; }
+  @property --holo-pink{ syntax:'<color>'; inherits:true; initial-value:#f7a6c8; }
+  @property --ink-1{ syntax:'<color>'; inherits:true; initial-value:#b4ddff; }
+  @property --ink-2{ syntax:'<color>'; inherits:true; initial-value:#ffd2b8; }
+  @property --ink-3{ syntax:'<color>'; inherits:true; initial-value:#f9b6d3; }
+  :root{
+    --ink-1:#b4ddff; --ink-2:#ffd2b8; --ink-3:#f9b6d3;
+    --holo: linear-gradient(110deg, var(--holo-sky), var(--holo-peach) 45%, var(--holo-pink) 78%, var(--holo-sky));
+    --holo-ink: linear-gradient(100deg, var(--ink-1), var(--ink-2) 48%, var(--ink-3));
+    --signal: var(--holo-sky);
+    --on-signal: #141414;
+    --signal-glow: color-mix(in srgb, var(--holo-sky) 22%, transparent);
+    --glow-signal: 0 0 0 1px color-mix(in srgb, var(--holo-sky) 50%, transparent), 0 0 28px color-mix(in srgb, var(--holo-pink) 22%, transparent);
+  }
+  [data-theme="light"]{
+    --ink-1:#2c74b8; --ink-2:#c25a2c; --ink-3:#b03f78;
+    --holo-ink: linear-gradient(100deg, var(--ink-1), var(--ink-2) 50%, var(--ink-3));
+    --signal: var(--ink-1);
+    --on-signal: #141414;
+    --signal-glow: color-mix(in srgb, var(--ink-1) 14%, transparent);
+    --glow-signal: 0 0 0 1px color-mix(in srgb, var(--ink-1) 40%, transparent), 0 0 24px color-mix(in srgb, var(--holo-pink) 35%, transparent);
+  }
+  /* asleep: every highlight is white-to-grey (dark) or black-to-grey (light), and photos are black and white */
+  html.site-asleep{ --holo-sky:#ffffff; --holo-peach:#8a8a8a; --holo-pink:#cfcfcf; --ink-1:#ffffff; --ink-2:#a3a3a3; --ink-3:#6c6c6c; }
+  html.site-asleep[data-theme="light"]{ --holo-sky:#e4e4e4; --holo-peach:#9c9c9c; --holo-pink:#cbcbcb; --ink-1:#141414; --ink-2:#575757; --ink-3:#8c8c8c; }
+  html.site-asleep .entry-visual img, html.site-asleep .tool-tile, html.site-asleep .nav-mark .dot{ filter:grayscale(1); }
+  html.site-asleep .ds-footer::before{ opacity:0; filter:grayscale(1); }
+  html.site-asleep .hg-orb .ob-shadow{ filter:grayscale(1) blur(9px) opacity(.35); }
+  /* waking: the colour comes back underneath a grey veil, and a ripple from the orb opens the veil across the screen */
+  .rip-veil{ position:fixed; inset:0; z-index:950; pointer-events:none; -webkit-backdrop-filter:grayscale(1); backdrop-filter:grayscale(1);
+    -webkit-mask:radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r, 0px) - 160px), #000 var(--r, 0px));
+    mask:radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r, 0px) - 160px), #000 var(--r, 0px)); }
+  /* the wave itself: no outline, just a soft band that bends and brightens what it passes over, like water */
+  .rip-band{ position:fixed; inset:0; z-index:951; pointer-events:none; opacity:var(--o, 1);
+    -webkit-backdrop-filter:blur(5px) saturate(1.5) brightness(1.08); backdrop-filter:blur(5px) saturate(1.5) brightness(1.08);
+    -webkit-mask:radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r, 0px) - 170px), rgba(0,0,0,.9) calc(var(--r, 0px) - 70px), transparent calc(var(--r, 0px) + 20px));
+    mask:radial-gradient(circle at var(--x) var(--y), transparent calc(var(--r, 0px) - 170px), rgba(0,0,0,.9) calc(var(--r, 0px) - 70px), transparent calc(var(--r, 0px) + 20px)); }
+  .holo-text, .hg-main .hero-title .hl, .hero-eyebrow, .entry-index, .entry-result .num, .stat-row .num{
+    background-image:var(--holo-ink); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
+  }
+  .hero-eyebrow, .entry-index{ width:fit-content; }
+  .hero-eyebrow::before, .nav-links a.active::before, .nav-links a::after, .icon-tile{ background:var(--holo); }
+  .btn-fill{ background:var(--holo); background-size:160% 100%; background-position:0 0; color:#141414; transition:background-position .5s ease, box-shadow .25s ease; }
+  .btn-fill:hover{ background-position:100% 0; }
+  .feature-art .sq{ fill:url(#holo-tile); }
+  .entry-index .stat{ -webkit-text-fill-color:var(--text-body); color:var(--text-body); border-color:var(--line-strong); }
+  .stat-row a.src:hover, .entry-readlink:hover, .theme-toggle:hover{ color:var(--fg); }
+  .tool-tile:hover, .stat-row > div:hover, .entry-readlink:hover, .theme-toggle:hover{ border-color:var(--holo-pink); }
+  ::selection{ background:var(--holo-pink); color:#141414; }
+  .footer-head .accent{ background-image:var(--holo-ink); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+  .footer-back:hover{ color:var(--ink-2); border-color:var(--ink-3); }
+  /* the ring the moons draw around "something" when they reach the footer */
+  .footer-head .accent{ position:relative; }
+  .build-ring{ position:absolute; left:-22px; top:6%; width:calc(100% + 44px); height:96%; overflow:visible; pointer-events:none; }
+  .build-ring ellipse{ fill:none; stroke:url(#buildGrad); stroke-width:1.5; transform-box:fill-box; transform-origin:center; transform:rotate(-8deg);
+    stroke-dasharray:1; stroke-dashoffset:1; opacity:.8; transition:stroke-dashoffset .7s ease; }
+  .build-ring.on ellipse{ stroke-dashoffset:0; transition:stroke-dashoffset 1.6s cubic-bezier(.65,0,.35,1); }
+  .build-ring stop:nth-child(1){ stop-color:var(--holo-sky); } .build-ring stop:nth-child(2){ stop-color:var(--holo-peach); } .build-ring stop:nth-child(3){ stop-color:var(--holo-pink); }
