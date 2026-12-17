@@ -630,24 +630,26 @@
       const B=[.35,.72,.6], bl=Math.hypot(...B); B[0]/=bl; B[1]/=bl; B[2]/=bl;
       for(let y=0;y<n;y++) for(let x=0;x<n;x++){
         const nx=(x+.5)/n*2-1, ny=(y+.5)/n*2-1, r2=nx*nx+ny*ny; if(r2>1) continue;
-        const nz=Math.sqrt(1-r2), rr=Math.sqrt(r2), aa=Math.min(1,(1-rr)*n*.5);
-        const fres=Math.pow(1-nz,2), rim=ss(.42,0,nz);
+        const nz=Math.sqrt(1-r2), rr=Math.sqrt(r2), aa=ss(0,.012,1-rr);   // soft outer edge, tight enough to meet the glow
+        const fres=Math.pow(1-nz,1.6), rim=ss(.5,0,nz);
         let h=(Math.atan2(ny,nx)/(2*Math.PI)+.5+ (1-nz)*.55)%1*(film.length-1);
         const i0=h|0, f=h-i0, c=film[i0].map((v,k)=>v+(film[i0+1][k]-v)*f);
-        const dl=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]), hl=Math.pow(dl,7)*.32+Math.pow(dl,40)*.25;
+        const dl=Math.max(0,nx*L[0]+ny*L[1]+nz*L[2]), hl=Math.pow(dl,5)*.3+Math.pow(dl,22)*.14;
         const warm=Math.pow(Math.max(0,nx*B[0]+ny*B[1]+nz*B[2]),3)*fres*1.4;
         const cool=Math.pow(Math.max(0,nx*.62-ny*.6+nz*.5),3)*fres*1.2;     // cyan caught on the top right
         // frosted body: faint, slightly brighter toward the bottom where light passes through
         const body=light?[150,156,178]:[78,80,96], bodyA=light?.16+.1*Math.max(0,ny):.2+.14*Math.max(0,ny);
-        const tint=light?.8:.72;   // how much film colour vs white in the rim
-        const sat=1.18, cc=c.map(v=>Math.min(255,128+(v-128)*sat));   // push the film colour a bit
+        const tint=light?.92:.9;   // how much film colour vs white in the rim
+        const sat=1.45, cc=c.map(v=>Math.min(255,128+(v-128)*sat));   // push the film colour a bit
         let R=body[0]*(1-fres)+(255*(1-tint)+cc[0]*tint)*fres, G=body[1]*(1-fres)+(255*(1-tint)+cc[1]*tint)*fres, Bc=body[2]*(1-fres)+(255*(1-tint)+cc[2]*tint)*fres;
         R+=255*hl+255*warm*.9+130*cool; G+=255*hl+205*warm*.9+220*cool; Bc+=255*hl+170*warm*.9+255*cool;
-        const edge=ss(.09,0,nz);   // the crisp bright outline
+        const edge=ss(.16,0,nz);   // the crisp bright outline
         const ew=light?0:.35;   // edge: mostly film colour, a little white
-        R+=(c[0]*(1-ew)+255*ew)*edge*(light?.4:.55); G+=(c[1]*(1-ew)+255*ew)*edge*(light?.4:.55); Bc+=(c[2]*(1-ew)+255*ew)*edge*(light?.4:.55);
+        R+=(c[0]*(1-ew)+255*ew)*edge*(light?.25:.3); G+=(c[1]*(1-ew)+255*ew)*edge*(light?.25:.3); Bc+=(c[2]*(1-ew)+255*ew)*edge*(light?.25:.3);
         const A=Math.min(1,bodyA+fres*(light?.85:1.05)+rim*.18+hl+warm*.5+cool*.4+edge*.6)*aa;
-        const q=(y*n+x)*4; d[q]=Math.min(255,R); d[q+1]=Math.min(255,G); d[q+2]=Math.min(255,Bc); d[q+3]=A*255;
+        const gr=(Math.random()-.5)*(light?30:38);   // film grain
+        R+=gr; G+=gr; Bc+=gr;
+        const q=(y*n+x)*4; d[q]=Math.min(255,R); d[q+1]=Math.min(255,G); d[q+2]=Math.min(255,Bc); d[q+3]=Math.min(255,Math.max(0,(A+(Math.random()-.5)*.08*aa)*255));
       }
       g.putImageData(img,0,0);
     };
