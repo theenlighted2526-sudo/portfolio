@@ -293,10 +293,8 @@
     border-radius:0 !important; background:transparent !important; box-shadow:none !important; transform:none !important; }
   .cells > .work-card, .cells > .feature-card{ padding:40px; transition:background-color .25s ease; }
   .cells > .work-card:hover, .cells > .feature-card:hover{ background:var(--wash) !important; }
-  /* selected work: the card under the cursor drops to the hero's near-black */
-  :root{ --card-hover-bg:color-mix(in srgb, #050505 97%, transparent); }
-  [data-theme="light"]{ --card-hover-bg:color-mix(in srgb, #e3e2dd 96%, transparent); }
-  .cells > .work-card:hover{ background:var(--card-hover-bg) !important; }
+  /* selected work: the card under the cursor takes the hero's surface colour */
+  .cells > .work-card:hover{ background:var(--chrome-bg) !important; }
   /* ...and its result numbers light up: a blurred copy of each number sits behind it and only its opacity
      changes, so the glow fades in smoothly instead of re-drawing a shadow every frame */
   .work-card .entry-result .num{ position:relative; isolation:isolate; }
