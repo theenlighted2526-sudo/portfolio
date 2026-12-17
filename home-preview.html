@@ -54,7 +54,7 @@
   /* ---------- Figma-style rulers, in the new look ---------- */
   :root{ --rl:20px; }
   @media (hover:hover) and (min-width:721px){
-    body{ padding-left:var(--rl); padding-top:var(--rl); }
+    body{ padding-left:var(--rl); padding-right:var(--rl); padding-top:var(--rl); }
     .ds-nav{ top:var(--rl) !important; }
     .preview-flag{ left:calc(var(--rl) + 16px) !important; }
   }
@@ -71,10 +71,29 @@
     font:500 8.5px/1 var(--mono); letter-spacing:.04em; padding:3px 4px 2px; border-radius:2px; color:#141414; background:var(--holo); }
   .rl-bx{ top:4px; transform:translateX(-50%); }
   .rl-by{ left:2px; transform:translateY(-50%) rotate(-90deg); }
-  .rulers-on .rl-x, .rulers-on .rl-y{ opacity:.35; }
-  [data-theme="light"] .rulers-on .rl-x, [data-theme="light"] .rulers-on .rl-y{ opacity:.7; }
+  .rulers-on .rl-x, .rulers-on .rl-y{ opacity:.14; }
+  [data-theme="light"] .rulers-on .rl-x, [data-theme="light"] .rulers-on .rl-y{ opacity:.3; }
   .rulers-on .rl-b{ opacity:1; }
   @media (hover:none), (max-width:720px){ .rl, .rl-x, .rl-y, .rl-b{ display:none; } }
+
+  /* ---------- Custom cursor (from the live site), in the new look ---------- */
+  @media (hover:hover){ *, *::before, *::after{ cursor:none !important; } }
+  .cur-dot, .cur-ring{ position:fixed; top:0; left:0; pointer-events:none; border-radius:50%; transform:translate(-50%,-50%); opacity:0; will-change:left, top; }
+  .cur-dot{ z-index:9998; width:6px; height:6px; background:var(--holo); box-shadow:0 0 8px rgba(247,166,200,.6); transition:opacity .2s ease, transform .08s ease; }
+  .cur-dot.is-click{ transform:translate(-50%,-50%) scale(.4); }
+  .cur-dot.is-hidden{ opacity:0 !important; }
+  .cur-ring{ z-index:9999; width:36px; height:36px; border:1.5px solid color-mix(in srgb, var(--fg) 55%, transparent);
+    display:flex; align-items:center; justify-content:center;
+    transition:width .25s cubic-bezier(.65,0,.35,1), height .25s cubic-bezier(.65,0,.35,1), background .2s ease, border-color .2s ease, box-shadow .2s ease, opacity .2s ease; }
+  .cur-ring span{ font:500 10px/1 var(--mono); letter-spacing:.08em; white-space:nowrap; opacity:0; transition:opacity .15s ease; user-select:none; }
+  .cur-ring.is-hover{ width:72px; height:72px; background:var(--fg); border-color:var(--fg); }
+  .cur-ring.is-hover span{ opacity:1; color:var(--bg); }
+  .cur-ring.is-cta{ width:80px; height:80px; background:var(--holo); border-color:transparent; box-shadow:0 0 24px rgba(247,166,200,.35); }
+  .cur-ring.is-cta span{ opacity:1; color:#141414; }
+  .cur-ring.is-nav{ width:52px; height:52px; background:transparent; border-color:var(--holo-pink); }
+  .cur-trail{ position:fixed; z-index:9997; width:4px; height:4px; border-radius:50%; pointer-events:none; transform:translate(-50%,-50%); animation:curTrail .5s ease forwards; }
+  @keyframes curTrail{ from{ opacity:.55; transform:translate(-50%,-50%) scale(1); } to{ opacity:0; transform:translate(-50%,-50%) scale(.2); } }
+  @media (hover:none){ .cur-dot, .cur-ring{ display:none; } }
   .hero-lead{ margin-top:24px; max-width:56ch; font-size:18px; line-height:1.6; color:var(--text-body); }
   .hero-lead strong{ color:var(--fg); font-weight:500; }
   .hero-actions{ margin-top:36px; display:flex; flex-wrap:wrap; gap:12px; }
@@ -255,6 +274,7 @@
 <div class="rl rl-v" aria-hidden="true"><canvas></canvas></div>
 <div class="rl-x" aria-hidden="true"></div><div class="rl-y" aria-hidden="true"></div>
 <div class="rl-b rl-bx" aria-hidden="true"></div><div class="rl-b rl-by" aria-hidden="true"></div>
+<div class="cur-dot" aria-hidden="true"></div><div class="cur-ring" aria-hidden="true"><span></span></div>
 
 <nav class="ds-nav"><div class="wrap">
   <div class="nav-mark"><span class="dot"></span> Tanmay P.</div>
@@ -508,6 +528,43 @@
       document.body.classList.add('rulers-on');
     },{passive:true});
     document.documentElement.addEventListener('mouseleave',()=>document.body.classList.remove('rulers-on'));
+  }
+
+  // Custom cursor: a gradient dot, a ring that lags behind and grows over links with a label
+  if(matchMedia('(hover:hover)').matches){
+    const dot=document.querySelector('.cur-dot'), ring=document.querySelector('.cur-ring'), label=ring.querySelector('span');
+    const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, trailCols=['#9fd4ff','#ffc6a8','#f7a6c8'];
+    let mx=0,my=0,rx=0,ry=0,raf=0,tx=0,ty=0,tc=0;
+    const loop=()=>{ rx+=(mx-rx)*.16; ry+=(my-ry)*.16; ring.style.left=rx+'px'; ring.style.top=ry+'px';
+      raf=Math.abs(mx-rx)+Math.abs(my-ry)>.2?requestAnimationFrame(loop):0; };
+    document.addEventListener('mousemove',e=>{
+      mx=e.clientX; my=e.clientY; dot.style.left=mx+'px'; dot.style.top=my+'px';
+      if(!rx&&!ry){ rx=mx; ry=my; }
+      dot.style.opacity=ring.style.opacity='1';
+      if(!calm && Math.hypot(mx-tx,my-ty)>28){ tx=mx; ty=my;
+        const t=document.createElement('div'); t.className='cur-trail'; t.style.left=mx+'px'; t.style.top=my+'px';
+        t.style.background=trailCols[tc++%3]; document.body.appendChild(t); setTimeout(()=>t.remove(),520); }
+      if(!raf) raf=requestAnimationFrame(loop);
+    },{passive:true});
+    document.addEventListener('mousedown',()=>dot.classList.add('is-click'));
+    document.addEventListener('mouseup',()=>dot.classList.remove('is-click'));
+    document.documentElement.addEventListener('mouseleave',()=>{ dot.style.opacity=ring.style.opacity='0'; });
+    // first match wins, so the most specific rules come first
+    const rules=[
+      ['.nav-links a, #theme-toggle','is-nav',''],
+      ['a[download]','is-cta','Download'],
+      ['.btn-fill','is-cta','Go'],
+      ['.entry-readlink[href]','is-cta','View →'],
+      ['a[href^="http"]','is-cta','Open ↗'],
+      ['.work-card, .feature-card','is-hover','View'],
+      ['a[href^="#"], .btn-ghost','is-hover','Go'],
+      ['a, button','is-hover','Open']
+    ];
+    document.addEventListener('mouseover',e=>{
+      const hit=rules.find(r=>e.target.closest(r[0]));
+      ring.className='cur-ring'+(hit?' '+hit[1]:''); label.textContent=hit?hit[2]:'';
+      dot.classList.toggle('is-hidden',!!hit);
+    });
   }
 
   // How I work: build the isometric stack, then light one layer at a time
