@@ -56,8 +56,8 @@
   [data-theme="light"]{ --ob-in1:#a9acbf; --ob-in2:#8d90a5; --ob-ring:#7d8296; --ob-ring-glow:rgba(159,212,255,.6); }
   .hg-orb{ position:relative; min-height:520px; overflow:hidden; --d:clamp(170px, 17vw, 240px);
     background:color-mix(in srgb, var(--bg) 88%, transparent); }
-  .ob{ position:absolute; left:50%; top:47%; width:var(--d); height:var(--d); margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2); animation:obFloat 7s ease-in-out infinite; }
-  @keyframes obFloat{ 50%{ transform:translateY(-10px); } }
+  .ob{ position:absolute; left:50%; top:47%; width:var(--d); height:var(--d); margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2); animation:obFloat 4.8s ease-in-out infinite; }
+  @keyframes obFloat{ 0%,100%{ transform:translateY(4px); } 50%{ transform:translateY(-12px); } }
   /* glass: frost whatever is behind (the back of the ring), then paint the shading on top */
   .ob-ball{ position:absolute; inset:0; z-index:2; border-radius:50%; overflow:hidden; isolation:isolate;
     -webkit-backdrop-filter:blur(2.5px) saturate(1.4); backdrop-filter:blur(2.5px) saturate(1.4);
@@ -85,8 +85,8 @@
   [data-theme="light"] .ob-dots circle{ fill:#fff; filter:drop-shadow(0 0 2px #7d8296) drop-shadow(0 0 8px rgba(159,212,255,.9)); }
   .ob-shadow{ position:absolute; left:50%; top:calc(47% + var(--d) * .78); width:calc(var(--d) * 1.25); height:40px; transform:translateX(-50%);
     background:radial-gradient(closest-side, rgba(159,212,255,.85), rgba(196,186,240,.5) 45%, rgba(255,198,168,.25) 70%, transparent);
-    filter:blur(9px); animation:obShadow 7s ease-in-out infinite; }
-  @keyframes obShadow{ 50%{ transform:translateX(-50%) scale(.88); opacity:.75; } }
+    filter:blur(9px); animation:obShadow 4.8s ease-in-out infinite; }
+  @keyframes obShadow{ 0%,100%{ transform:translateX(-50%) scale(1.04); opacity:1; } 50%{ transform:translateX(-50%) scale(.84); opacity:.65; } }
   @media (prefers-reduced-motion: reduce){ .ob, .ob-shadow{ animation:none; } }
 
   /* ---------- Figma-style rulers, in the new look ---------- */
@@ -624,7 +624,7 @@
   // and three lights travel slowly around the ring
   {
     const stage=document.querySelector('.hg-orb'), ball=stage.querySelector('.ob-ball'), eyes=[...stage.querySelectorAll('.ob-face path')]; let blinkAt=-1e9;
-    const PA=.105, PH=.19, PILL=[], TC=Math.cos(-6*Math.PI/180), TS=Math.sin(-6*Math.PI/180);
+    const PA=.105, PH=.19, PILL=[], TC=1, TS=0;
     for(let j=0;j<=14;j++){ const t=Math.PI+Math.PI*j/14; PILL.push([PA*Math.cos(t), -(PH-PA)+PA*Math.sin(t)]); }
     for(let j=1;j<8;j++) PILL.push([PA, -(PH-PA)+2*(PH-PA)*j/8]);
     for(let j=0;j<=14;j++){ const t=Math.PI*j/14; PILL.push([PA*Math.cos(t), (PH-PA)+PA*Math.sin(t)]); }
