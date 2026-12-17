@@ -27,8 +27,10 @@
     background-image:radial-gradient(circle, rgba(20,20,20,.18) 0 .6px, transparent 1.3px);
     background-size:30px 30px; background-attachment:fixed;
   }
-  .ds-nav{ position:sticky; top:0; z-index:50; background:color-mix(in srgb, #0a0a0a 88%, transparent); }
-  [data-theme="light"] .ds-nav{ background:color-mix(in srgb, #e6e5e1 88%, transparent); }
+  /* the navbar and the hero share one solid surface, so they read as the same piece */
+  :root{ --chrome-bg:#121212; --chrome-blur:blur(12px); }
+  [data-theme="light"]{ --chrome-bg:#e2e1dd; }
+  .ds-nav{ position:sticky; top:0; z-index:50; background:var(--chrome-bg); -webkit-backdrop-filter:var(--chrome-blur); backdrop-filter:var(--chrome-blur); }
   /* a little inset from the frame's edges on both sides */
   .ds-nav .wrap{ padding-inline:calc(var(--space-gutter) + 20px); }
   @media (max-width: 720px){ .ds-nav .wrap{ padding-inline:calc(var(--space-gutter) + 6px); } }
@@ -49,9 +51,7 @@
 
   /* ---------- Hero as a live design canvas ---------- */
   /* the hero sits a step darker than the rest of the page */
-  :root{ --hero-bg:color-mix(in srgb, #050505 97%, transparent); }
-  [data-theme="light"]{ --hero-bg:color-mix(in srgb, #e3e2dd 96%, transparent); }
-  .hg-main{ position:relative; overflow:hidden; isolation:isolate; background:var(--hero-bg); }
+  .hg-main{ position:relative; overflow:hidden; isolation:isolate; background:var(--chrome-bg); -webkit-backdrop-filter:var(--chrome-blur); backdrop-filter:var(--chrome-blur); }
   .hg-main > :not(.hc){ position:relative; z-index:2; }
   .hc{ position:absolute; pointer-events:none; }
   .hg-main .hl{ white-space:nowrap; }
@@ -68,7 +68,7 @@
   :root{ --ob-in1:#55556a; --ob-in2:#33333d; --ob-ring:#ffffff; --ob-ring-glow:rgba(255,255,255,.75); }
   [data-theme="light"]{ --ob-in1:#a9acbf; --ob-in2:#8d90a5; --ob-ring:#7d8296; --ob-ring-glow:rgba(159,212,255,.6); }
   .hg-orb{ position:relative; min-height:520px; overflow:hidden; --d:clamp(170px, 17vw, 240px);
-    background:var(--hero-bg); }
+    background:var(--chrome-bg); -webkit-backdrop-filter:var(--chrome-blur); backdrop-filter:var(--chrome-blur); }
   .ob{ position:absolute; left:50%; top:47%; width:var(--d); height:var(--d); margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2); animation:obFloat 4.8s ease-in-out infinite; }
   @keyframes obFloat{ 0%,100%{ transform:translateY(4px); } 50%{ transform:translateY(-12px); } }
   /* glass: frost whatever is behind (the back of the ring), then paint the shading on top */
@@ -294,7 +294,9 @@
   .cells > .work-card, .cells > .feature-card{ padding:40px; transition:background-color .25s ease; }
   .cells > .work-card:hover, .cells > .feature-card:hover{ background:var(--wash) !important; }
   /* selected work: the card under the cursor drops to the hero's near-black */
-  .cells > .work-card:hover{ background:var(--hero-bg) !important; }
+  :root{ --card-hover-bg:color-mix(in srgb, #050505 97%, transparent); }
+  [data-theme="light"]{ --card-hover-bg:color-mix(in srgb, #e3e2dd 96%, transparent); }
+  .cells > .work-card:hover{ background:var(--card-hover-bg) !important; }
   /* ...and its result numbers light up: a blurred copy of each number sits behind it and only its opacity
      changes, so the glow fades in smoothly instead of re-drawing a shadow every frame */
   .work-card .entry-result .num{ position:relative; isolation:isolate; }
