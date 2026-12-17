@@ -164,6 +164,8 @@
   .cur-ring span{ font:500 10px/1 var(--mono); letter-spacing:.08em; white-space:nowrap; opacity:0; transition:opacity .15s ease; user-select:none; }
   .cur-ring.is-hover{ width:72px; height:72px; background:var(--fg); border-color:var(--fg); }
   .cur-ring.is-hover span{ opacity:1; color:var(--bg); }
+  .cur-ring.is-card{ width:54px; height:54px; background:var(--fg); border-color:var(--fg); }
+  .cur-ring.is-card span{ opacity:1; color:var(--bg); font-size:9px; }
   .cur-ring.is-cta{ width:80px; height:80px; background:var(--holo); border-color:transparent; box-shadow:0 0 24px color-mix(in srgb, var(--holo-pink) 35%, transparent); }
   .cur-ring.is-cta span{ opacity:1; color:#141414; }
   .cur-ring.is-orb{ width:46px; height:46px; background:transparent; border-color:var(--holo-sky); }
@@ -716,7 +718,8 @@
       ['a[download]','is-cta','Download'],
       ['.entry-readlink[href]','is-cta','View →'],
       ['a[href^="http"]','is-cta','Open ↗'],
-      ['.work-card, .feature-card','is-hover','View'],
+      ['.work-card','is-card','View'],
+      ['.feature-card','is-hover','View'],
       ['a[href^="#"], .btn-ghost','is-hover','Go'],
       ['a, button','is-hover','Open']
     ];
@@ -900,7 +903,7 @@
       const launch=(m,st,now)=>{ m.st=st; m.t0=now; m.x0=m.x; m.y0=m.y; m.s0=m.sc; m.o0=m.op; };
       const tick=now=>{
         raf2=0; const t=now/1000, f=last?Math.min(3,(now-last)/16.7):1; last=now;
-        const big=/is-(hover|cta)/.test(curRing.className), RX=big?60:30, RY=big?48:12, A=-12*Math.PI/180, ca=Math.cos(A), sa=Math.sin(A);
+        const big=/is-(hover|cta|card)/.test(curRing.className), RX=big?60:30, RY=big?48:12, A=-12*Math.PI/180, ca=Math.cos(A), sa=Math.sin(A);
         const orbit=m=>{ const a=t*m.sp+m.ph, ex=Math.cos(a)*RX, ey=Math.sin(a)*RY, dep=Math.sin(a)*.5+.5;
           return [mx+ex*ca-ey*sa, my+ex*sa+ey*ca, .8+.3*dep, .65+.35*dep]; };
         let away=0, sx=0, sy=0;
