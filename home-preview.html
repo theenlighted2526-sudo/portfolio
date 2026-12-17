@@ -55,7 +55,7 @@
   :root{ --ob-in1:#55556a; --ob-in2:#33333d; --ob-ring:#ffffff; --ob-ring-glow:rgba(255,255,255,.75); }
   [data-theme="light"]{ --ob-in1:#a9acbf; --ob-in2:#8d90a5; --ob-ring:#7d8296; --ob-ring-glow:rgba(159,212,255,.6); }
   .hg-orb{ position:relative; min-height:520px; overflow:hidden; --d:clamp(200px, 21vw, 290px);
-    background:radial-gradient(60% 50% at 50% 50%, color-mix(in srgb, var(--holo-sky) 6%, transparent), transparent 70%); }
+    background:color-mix(in srgb, var(--bg) 88%, transparent); }
   .ob{ position:absolute; left:50%; top:47%; width:var(--d); height:var(--d); margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2); animation:obFloat 7s ease-in-out infinite; }
   @keyframes obFloat{ 50%{ transform:translateY(-10px); } }
   /* glass: frost whatever is behind (the back of the ring), then paint the shading on top */
@@ -71,7 +71,6 @@
   .ob-face.blink i{ transform:rotate(-6deg) scaleY(.08); }
   .ob-ring{ position:absolute; left:50%; top:50%; width:calc(var(--d) * 1.95); transform:translate(-50%,-50%); overflow:visible; pointer-events:none; }
   .ob-ring ellipse{ fill:none; stroke:var(--ob-ring); stroke-width:1.6; }
-  .ob-back{ z-index:1; opacity:.85; }
   .ob-front{ z-index:3; filter:drop-shadow(0 0 3px var(--ob-ring-glow)); }
   .ob-dots circle{ fill:#fff; filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgba(255,220,180,.8)); transition:opacity .2s; }
   [data-theme="light"] .ob-dots circle{ fill:#fff; filter:drop-shadow(0 0 2px #7d8296) drop-shadow(0 0 8px rgba(159,212,255,.9)); }
@@ -346,9 +345,11 @@
       </div>
       <div class="hg-orb" aria-hidden="true">
         <div class="ob">
-          <svg class="ob-ring ob-back" viewBox="-250 -150 500 300"><g transform="rotate(-12)"><ellipse rx="232" ry="56"/></g><g class="ob-dots"><circle r="4"/><circle r="3.2"/><circle r="4.4"/></g></svg>
           <div class="ob-ball"><canvas class="ob-glass"></canvas><div class="ob-face"><i></i><i></i></div></div>
-          <svg class="ob-ring ob-front" viewBox="-250 -150 500 300"><defs><clipPath id="ob-front-half"><rect x="-270" y="0" width="540" height="170" transform="rotate(-12)"/></clipPath></defs><g clip-path="url(#ob-front-half)"><ellipse rx="232" ry="56" transform="rotate(-12)"/></g><g class="ob-dots"><circle r="4"/><circle r="3.2"/><circle r="4.4"/></g></svg>
+          <svg class="ob-ring ob-front" viewBox="-250 -150 500 300"><defs>
+            <radialGradient id="ob-hole" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="250"><stop offset=".5" stop-color="#000"/><stop offset=".64" stop-color="#fff"/></radialGradient>
+            <mask id="ob-ring-mask" maskUnits="userSpaceOnUse" x="-260" y="-160" width="520" height="320"><rect x="-260" y="-160" width="520" height="320" fill="url(#ob-hole)"/></mask></defs>
+            <g mask="url(#ob-ring-mask)"><ellipse rx="232" ry="56" transform="rotate(-12)"/><g class="ob-dots"><circle r="4"/><circle r="3.2"/><circle r="4.4"/></g></g></svg>
         </div>
         <div class="ob-shadow"></div>
       </div>
@@ -614,7 +615,7 @@
   // and three lights travel slowly around the ring
   {
     const stage=document.querySelector('.hg-orb'), ball=stage.querySelector('.ob-ball'), face=stage.querySelector('.ob-face');
-    const backDots=[...stage.querySelectorAll('.ob-back .ob-dots circle')], frontDots=[...stage.querySelectorAll('.ob-front .ob-dots circle')];
+    const dots=[...stage.querySelectorAll('.ob-dots circle')];
     const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
     // paint the glass once per size/theme: dark see-through middle, bright fresnel edge,
     // thin-film colour that only lives in the rim, a soft top-left highlight and warm light caught at the bottom
@@ -666,8 +667,7 @@
       const sx=1-Math.abs(fx)/(D*.17)*.18, sy=1-Math.abs(fy)/(D*.13)*.1;
       face.style.transform=`translate(calc(-50% + ${fx.toFixed(1)}px), calc(-50% + ${fy.toFixed(1)}px)) scale(${sx.toFixed(3)},${sy.toFixed(3)})`;
       base.forEach((b,i)=>{ const a=b+(calm?0:t*(2*Math.PI/26)), x=RX*Math.cos(a), y=RY*Math.sin(a);
-        const X=(x*ca-y*sa).toFixed(1), Y=(x*sa+y*ca).toFixed(1), front=Math.sin(a)>0;
-        for(const [d,show] of [[backDots[i],!front],[frontDots[i],front]]){ d.setAttribute('cx',X); d.setAttribute('cy',Y); d.style.opacity=show?1:0; } });
+        dots[i].setAttribute('cx',(x*ca-y*sa).toFixed(1)); dots[i].setAttribute('cy',(x*sa+y*ca).toFixed(1)); });
       if(visible && !document.hidden) raf=requestAnimationFrame(frame);
     };
     const go=()=>{ if(!raf && visible && !document.hidden) raf=requestAnimationFrame(frame); };
