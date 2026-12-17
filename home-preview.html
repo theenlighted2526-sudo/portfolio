@@ -32,7 +32,7 @@
   .frame{ border:1px solid var(--line); background:color-mix(in srgb, var(--bg) 55%, transparent); }
   .hero{ padding-top:32px; }
   .hero-grid{ display:grid; grid-template-columns:minmax(0,1.18fr) minmax(0,1fr); }
-  .hg-main{ padding:72px 56px; border-right:1px solid var(--line); }
+  .hg-main{ padding:72px 56px; }
   .hero-copy{ max-width:700px; container-type:inline-size; }
   .hg-main .hero-title{ font-size:clamp(31px, 8.8cqi, 70px); color:var(--fg); margin-top:22px; }
   .hg-main .hero-title .hl{ color:var(--signal); }
@@ -54,7 +54,7 @@
   /* ---------- Hero orb: a glass sphere whose eyes follow the cursor ---------- */
   :root{ --ob-in1:#55556a; --ob-in2:#33333d; --ob-ring:#ffffff; --ob-ring-glow:rgba(255,255,255,.75); }
   [data-theme="light"]{ --ob-in1:#a9acbf; --ob-in2:#8d90a5; --ob-ring:#7d8296; --ob-ring-glow:rgba(159,212,255,.6); }
-  .hg-orb{ position:relative; min-height:520px; overflow:hidden; --d:clamp(200px, 21vw, 290px);
+  .hg-orb{ position:relative; min-height:520px; overflow:hidden; --d:clamp(170px, 17vw, 240px);
     background:color-mix(in srgb, var(--bg) 88%, transparent); }
   .ob{ position:absolute; left:50%; top:47%; width:var(--d); height:var(--d); margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2); animation:obFloat 7s ease-in-out infinite; }
   @keyframes obFloat{ 50%{ transform:translateY(-10px); } }
@@ -70,7 +70,7 @@
     box-shadow:0 0 14px rgba(255,255,255,.95), 0 0 36px rgba(255,255,255,.45); transform:rotate(-6deg); transition:transform .12s ease; }
   .ob-face.blink i{ transform:rotate(-6deg) scaleY(.08); }
   .ob-ring{ position:absolute; left:50%; top:50%; width:calc(var(--d) * 1.95); transform:translate(-50%,-50%); overflow:visible; pointer-events:none; }
-  .ob-ring ellipse{ fill:none; stroke:var(--ob-ring); stroke-width:1.6; }
+  .ob-ring ellipse{ fill:none; stroke:var(--ob-ring); stroke-width:1.6; opacity:.75; }
   .ob-front{ z-index:3; filter:drop-shadow(0 0 3px var(--ob-ring-glow)); }
   .ob-dots circle{ fill:#fff; filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px rgba(255,220,180,.8)); transition:opacity .2s; }
   [data-theme="light"] .ob-dots circle{ fill:#fff; filter:drop-shadow(0 0 2px #7d8296) drop-shadow(0 0 8px rgba(159,212,255,.9)); }
@@ -240,8 +240,8 @@
   /* ---------- Responsive ---------- */
   @media (max-width: 1020px){
     .hero-grid{ grid-template-columns:1fr; }
-    .hg-main{ padding:48px 32px 40px; border-right:none; border-bottom:1px solid var(--line); }
-    .hg-orb{ min-height:400px; --d:220px; }
+    .hg-main{ padding:48px 32px 40px; }
+    .hg-orb{ min-height:380px; --d:190px; }
     .st-side{ padding:28px 28px; }
   }
   @media (max-width: 860px){
@@ -255,7 +255,7 @@
     :root{ --space-gutter:20px; --space-section:56px; }
     .hero{ padding-top:16px; }
     .hg-main{ padding:40px 20px 32px; }
-    .hg-orb{ min-height:330px; --d:170px; }
+    .hg-orb{ min-height:300px; --d:150px; }
     .st-layer .conn{ display:none; }
     .stack{ display:flex; flex-direction:column; }
     .stack .st-side[aria-hidden]{ display:none; }
@@ -347,7 +347,7 @@
         <div class="ob">
           <div class="ob-ball"><canvas class="ob-glass"></canvas><div class="ob-face"><i></i><i></i></div></div>
           <svg class="ob-ring ob-front" viewBox="-250 -150 500 300"><defs>
-            <radialGradient id="ob-hole" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="250"><stop offset=".5" stop-color="#000"/><stop offset=".64" stop-color="#fff"/></radialGradient>
+            <radialGradient id="ob-hole" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="250"><stop offset=".5" stop-color="#000"/><stop offset=".86" stop-color="#fff" stop-opacity=".7"/></radialGradient>
             <mask id="ob-ring-mask" maskUnits="userSpaceOnUse" x="-260" y="-160" width="520" height="320"><rect x="-260" y="-160" width="520" height="320" fill="url(#ob-hole)"/></mask></defs>
             <g mask="url(#ob-ring-mask)"><ellipse rx="232" ry="56" transform="rotate(-12)"/><g class="ob-dots"><circle r="4"/><circle r="3.2"/><circle r="4.4"/></g></g></svg>
         </div>
