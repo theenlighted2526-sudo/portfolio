@@ -177,38 +177,61 @@
   .hero-actions{ margin-top:36px; display:flex; flex-wrap:wrap; gap:12px; }
 
   /* ---------- How I work: exploded isometric stack ---------- */
-  .stack{ display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr); border-top:none; }
-  .st-side{ position:relative; padding:32px 40px; display:flex; flex-direction:column; justify-content:center; gap:14px; min-height:250px; outline:none; cursor:default; }
+  .stack{ --st-ease:cubic-bezier(.22,.61,.36,1); display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr) minmax(0,1fr); border-top:none; }
+  .st-side{ position:relative; padding:36px 40px; display:flex; flex-direction:column; justify-content:center; min-height:250px; outline:none; cursor:default; }
   .st-side.l{ grid-column:1; border-right:1px solid var(--line); }
   .st-side.r{ grid-column:3; border-left:1px solid var(--line); }
   .st-side.row-n{ border-top:1px solid var(--line); }
-  .st-side svg{ width:20px; height:20px; color:var(--text-muted); transition:color .3s; }
-  .st-side h3{ font-family:var(--display); font-weight:400; font-size:18px; letter-spacing:.03em; text-transform:uppercase; color:var(--text-muted); transition:color .3s; }
-  .st-side p{ font-size:15px; line-height:1.55; color:color-mix(in srgb, var(--text-muted) 70%, transparent); max-width:38ch; transition:color .3s; }
-  .st-side .bar{ position:absolute; top:12%; bottom:12%; width:4px; background:linear-gradient(180deg, var(--holo-sky), var(--holo-peach) 40%, var(--holo-pink) 70%, var(--holo-sky)); opacity:0; transition:opacity .3s; }
-  .st-side.l .bar{ right:-2px; }
-  .st-side.r .bar{ left:-2px; }
-  .st-side.on svg, .st-side.on h3{ color:var(--fg); }
+  /* icon in a small tile that echoes the tile on the slab */
+  .st-ico{ width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line-strong); border-radius:8px; color:var(--text-muted);
+    transition:color .5s var(--st-ease), border-color .5s var(--st-ease), background-color .5s var(--st-ease); }
+  .st-ico svg{ width:18px; height:18px; }
+  .st-step{ display:none; font:500 11px/1 var(--mono); letter-spacing:.12em; color:var(--text-muted); }
+  .st-side h3{ margin-top:22px; font-family:var(--display); font-weight:400; font-size:22px; line-height:1.2; letter-spacing:-.01em; color:var(--text-muted); transition:color .5s var(--st-ease); }
+  .st-side p{ margin-top:10px; font-size:15px; line-height:1.6; color:var(--text-muted); max-width:36ch; transition:color .5s var(--st-ease); }
+  .st-side.on .st-ico{ color:var(--fg); border-color:color-mix(in srgb, var(--fg) 40%, transparent); background:var(--wash); }
+  .st-side.on h3{ color:var(--fg); }
   .st-side.on p{ color:var(--text-body); }
+  /* a thin line on the divider: faint track, and a fill that runs while the steps advance on their own */
+  .st-side .bar{ position:absolute; top:0; bottom:0; width:2px; background:color-mix(in srgb, var(--holo-sky) 22%, transparent); opacity:0; transition:opacity .5s var(--st-ease); }
+  .st-side .bar::after{ content:''; position:absolute; inset:0; background:linear-gradient(180deg, var(--holo-sky), var(--holo-peach) 50%, var(--holo-pink));
+    box-shadow:0 0 10px color-mix(in srgb, var(--holo-pink) 45%, transparent); transform-origin:top; }
+  .st-side.l .bar{ right:-1px; }
+  .st-side.r .bar{ left:-1px; }
   .st-side.on .bar{ opacity:1; }
+  .st-side.on.auto .bar::after{ animation:stFill var(--st-dur, 3.2s) linear both; }
+  @keyframes stFill{ from{ transform:scaleY(0); } to{ transform:scaleY(1); } }
   .st-side:focus-visible{ outline:2px solid var(--signal); outline-offset:-4px; }
+  .visually-hidden{ position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap; }
+  /* the empty cell across from each step carries its number: an outline at rest, filled with the gradient when active */
+  .st-num{ position:absolute; bottom:24px; font-family:var(--display); font-weight:300; font-size:clamp(72px, 8vw, 112px); line-height:.8; letter-spacing:-.05em;
+    color:transparent; -webkit-text-stroke:1px var(--line-strong); pointer-events:none; user-select:none; }
+  .st-num::after{ content:attr(data-n); position:absolute; inset:0; -webkit-text-stroke:0; background-image:var(--holo-ink); -webkit-background-clip:text; background-clip:text;
+    color:transparent; -webkit-text-fill-color:transparent; opacity:0; transition:opacity .6s var(--st-ease); }
+  .st-side.l .st-num{ left:40px; }
+  .st-side.r .st-num{ right:40px; }
+  .st-side.on .st-num::after, .st-blank.on .st-num::after{ opacity:.9; }
   .st-layer{ grid-column:2; position:relative; display:flex; align-items:center; }
   .st-layer svg{ display:block; width:100%; height:auto; overflow:visible; }
+  /* the active slab lifts a little and the others step back */
+  .st-layer .slab{ transform:translateY(0); opacity:.72; transition:transform .6s var(--st-ease), opacity .6s var(--st-ease); }
+  .st-layer.on .slab{ transform:translateY(-8px); opacity:1; }
   .st-layer .side-fill{ fill:var(--slab-side); }
-  .st-layer .holo{ opacity:0; transition:opacity .4s; }
-  .st-layer .conn{ opacity:0; transition:opacity .3s; }
+  .st-layer .holo{ opacity:0; transition:opacity .6s var(--st-ease); }
+  .st-layer .conn{ opacity:0; transition:opacity .5s var(--st-ease); }
   .st-layer.on .holo, .st-layer.on .conn{ opacity:1; }
-  .st-layer .face{ fill:var(--slab-top); stroke:var(--line-strong); stroke-width:1.2; }
+  .st-layer .face{ fill:var(--slab-top); stroke:var(--line-strong); stroke-width:1.2; transition:stroke .5s var(--st-ease); }
   .st-layer.on .face{ stroke:color-mix(in srgb, var(--fg) 55%, transparent); }
   .st-layer .rim{ fill:none; stroke:var(--line); stroke-width:1; }
   .st-layer .edge{ fill:none; stroke:var(--line-strong); stroke-width:1; }
   .st-layer .guide{ stroke:var(--line-strong); stroke-width:1; stroke-dasharray:4 5; }
-  .st-layer .ico{ fill:none; stroke:var(--text-muted); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .st-layer .ico{ fill:none; stroke:var(--text-muted); stroke-width:2; stroke-linecap:round; stroke-linejoin:round; transition:stroke .5s var(--st-ease); }
   .st-layer.on .ico{ stroke:#0e0e0f; }
   .st-layer .tile{ fill:var(--slab-tile); }
-  .st-layer .dotc{ fill:var(--fg); opacity:0; transition:opacity .3s; }
+  .st-layer .dotc{ fill:var(--fg); opacity:0; transition:opacity .5s var(--st-ease); }
   .st-layer.on .dotc{ opacity:.8; }
-  .st-layer .conn line{ stroke:var(--fg); stroke-width:1; opacity:.6; }
+  .st-layer .conn line{ stroke:var(--fg); stroke-width:1; opacity:.5; }
+  @media (prefers-reduced-motion: reduce){ .st-layer .slab{ transition:none; } .st-side.on.auto .bar::after{ animation:none; } }
   :root{ --slab-top:#0f0f10; --slab-side:#1c1c1f; --slab-tile:#1f1f22; }
   [data-theme="light"]{ --slab-top:#ffffff; --slab-side:#e4e3df; --slab-tile:#efeeea; }
   /* ---------- Sections ---------- */
@@ -316,6 +339,7 @@
     .hg-main{ padding:40px 20px 32px; }
     .hg-orb{ min-height:300px; --d:150px; }
     .st-layer .conn{ display:none; }
+    .st-step{ display:block; position:absolute; top:24px; right:24px; }
     .stack{ display:flex; flex-direction:column; }
     .stack .st-side[aria-hidden]{ display:none; }
     .st-layer{ padding:24px 20px 0; }
@@ -881,16 +905,16 @@
       for(let d=T; d>0; d-=1.5) holo+=`<g transform="translate(0 ${d})"><g transform="${iso}">${rect(0,'','fill="url(#holo-side)"')}</g></g>`;
       const vents=[0,1,2,3,4,5,6,7,8].map(v=>{const x=cx-hx+18+v*5, y=cy+ (x-(cx-hx))*hy/hx; return `<line x1="${x}" y1="${y+8}" x2="${x}" y2="${y+T-6}" stroke="var(--line-strong)" stroke-width="1.2"/>`}).join('');
       const conn=left
-        ? `<g class="conn"><line x1="-24" y1="${cy+T/2}" x2="${cx-hx-12}" y2="${cy+T/2}"/><rect x="${cx-hx-12}" y="${cy+T/2-4}" width="8" height="8" fill="url(#holo-dot)" stroke="var(--fg)" stroke-opacity=".5"/></g>`
-        : `<g class="conn"><line x1="${cx+hx+12}" y1="${cy+T/2}" x2="${W+24}" y2="${cy+T/2}"/><rect x="${cx+hx+4}" y="${cy+T/2-4}" width="8" height="8" fill="url(#holo-dot)" stroke="var(--fg)" stroke-opacity=".5"/></g>`;
+        ? `<g class="conn"><line x1="0" y1="${cy+T/2}" x2="${cx-hx-12}" y2="${cy+T/2}"/><rect x="${cx-hx-12}" y="${cy+T/2-4}" width="8" height="8" fill="url(#holo-dot)" stroke="var(--fg)" stroke-opacity=".5"/></g>`
+        : `<g class="conn"><line x1="${cx+hx+12}" y1="${cy+T/2}" x2="${W}" y2="${cy+T/2}"/><rect x="${cx+hx+4}" y="${cy+T/2-4}" width="8" height="8" fill="url(#holo-dot)" stroke="var(--fg)" stroke-opacity=".5"/></g>`;
       const dots=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>`<circle class="dotc" cx="${a*(S/2-14)}" cy="${b*(S/2-14)}" r="3"/>`).join('');
       return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
-        ${guides}${sides}<g class="holo">${holo}</g>
+        ${guides}<g class="slab">${sides}<g class="holo">${holo}</g>
         <g transform="translate(0 ${T})"><g transform="${iso}">${rect(0,'edge')}</g></g>
         ${vents}
         <g transform="${iso}">${rect(0,'face')}${rect(16,'rim')}${rect(52,'tile')}<rect class="holo" x="${-S/2+52}" y="${-S/2+52}" width="${S-104}" height="${S-104}" rx="6" fill="url(#holo-tile)"/>${dots}
           <g transform="translate(-14 -14) scale(1.17)"><g class="ico">${st.i}</g></g></g>
-        ${conn}</svg>`;
+        ${conn}</g></svg>`;
     };
     const defs=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
       <linearGradient id="holo-side" x1="${cx-hx}" x2="${cx+hx}" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--holo-sky)"/><stop offset=".35" style="stop-color:var(--holo-peach)"/><stop offset=".65" style="stop-color:var(--holo-pink)"/><stop offset="1" style="stop-color:var(--holo-sky)"/></linearGradient>
@@ -900,17 +924,21 @@
     const box=document.getElementById('stack');
     box.innerHTML=defs+steps.map((st,k)=>{
       const side=k%2===0?'l':'r', row=k+1;
-      const text=`<div class="st-side ${side}${k?' row-n':''}" style="grid-row:${row}" data-k="${k}" tabindex="0"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${st.i}</svg><h3>${st.t}</h3><p>${st.p}</p><span class="bar" aria-hidden="true"></span></div>`;
-      const empty=`<div class="st-side ${side==='l'?'r':'l'}${k?' row-n':''}" style="grid-row:${row}" aria-hidden="true"></div>`;
+      const num=String(k+1).padStart(2,'0');
+      const text=`<div class="st-side ${side}${k?' row-n':''}" style="grid-row:${row}" data-k="${k}" tabindex="0"><span class="st-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${st.i}</svg></span><span class="st-step" aria-hidden="true">${num} / ${String(n).padStart(2,'0')}</span><h3><span class="visually-hidden">Step ${k+1}: </span>${st.t}</h3><p>${st.p}</p><span class="bar" aria-hidden="true"></span></div>`;
+      const empty=`<div class="st-side st-blank ${side==='l'?'r':'l'}${k?' row-n':''}" style="grid-row:${row}" data-k="${k}" aria-hidden="true"><span class="st-num" data-n="${num}">${num}</span></div>`;
       return `<div class="st-layer" style="grid-row:${row}" data-k="${k}">${layer(st,k)}</div>`+text+empty;
     }).join('');
 
     let cur=0, timer=null;
-    const set=k=>{ cur=k; box.querySelectorAll('[data-k]').forEach(el=>el.classList.toggle('on', +el.dataset.k===k)); };
+    const DUR=3200; box.style.setProperty('--st-dur',DUR+'ms');
+    // auto: the step was reached by the timer, so its line fills while it waits for the next one
+    const set=(k,auto)=>{ cur=k; box.querySelectorAll('[data-k]').forEach(el=>{ const on=+el.dataset.k===k;
+      el.classList.toggle('on',on); el.classList.toggle('auto',on&&!!auto); }); };
     const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const start=()=>{ if(reduce||timer) return; timer=setInterval(()=>set((cur+1)%n), 3200); };
+    const start=()=>{ if(reduce||timer) return; set(cur,true); timer=setInterval(()=>set((cur+1)%n,true), DUR); };
     const stop=()=>{ clearInterval(timer); timer=null; };
-    box.querySelectorAll('.st-side[data-k], .st-layer').forEach(el=>{
+    box.querySelectorAll('[data-k]').forEach(el=>{
       el.addEventListener('mouseenter',()=>{ stop(); set(+el.dataset.k); });
       el.addEventListener('focus',()=>{ stop(); set(+el.dataset.k); });
     });
