@@ -9,6 +9,7 @@
 <script>
   (function(){
     try{ if(localStorage.getItem('theme')==='light') document.documentElement.setAttribute('data-theme','light'); }catch(e){}
+    document.documentElement.classList.add('site-asleep');   // greyscale until the orb is woken
   })();
 </script>
 <link rel="stylesheet" href="/assets/ds/tokens.css">
@@ -46,7 +47,7 @@
   .type-line{ display:block; min-height:1.08em; white-space:nowrap; }
   .type-line .hl{ display:inline-block; padding-bottom:.06em; vertical-align:top; }
   .type-line .caret{ display:inline-block; width:3px; height:.86em; margin-left:4px; vertical-align:-.04em; background:var(--holo);
-    border-radius:1px; box-shadow:0 0 10px rgba(247,166,200,.45); animation:caretBlink .9s steps(1) infinite; }
+    border-radius:1px; box-shadow:0 0 10px color-mix(in srgb, var(--holo-pink) 45%, transparent); animation:caretBlink .9s steps(1) infinite; }
   @keyframes caretBlink{ 50%{ opacity:0; } }
   .hero-copy{ max-width:none !important; }
   .hg-main .hero-title{ font-size:clamp(34px, 10.2cqi, 72px) !important; }
@@ -92,20 +93,21 @@
   .ob:focus-visible{ outline:none; }
   .ob:focus-visible .ob-ball{ outline:2px solid var(--holo-sky); outline-offset:8px; }
   .ob-jelly{ position:absolute; inset:0; z-index:2; transition:transform 1.4s cubic-bezier(.22,.61,.36,1); }
-  .ob-line{ position:absolute; inset:0; z-index:3; border-radius:50%; border:1px solid var(--ob-ring); pointer-events:none; opacity:0;
-    box-shadow:0 0 6px var(--ob-ring-glow); transition:opacity 1.2s ease; }
+  .ob-line{ position:absolute; inset:0; z-index:3; border-radius:50%; border:1px solid color-mix(in srgb, var(--fg) 72%, transparent); pointer-events:none; opacity:0;
+    box-shadow:0 0 6px color-mix(in srgb, var(--fg) 30%, transparent); transition:opacity 1.2s ease; }
   .ob.is-asleep .ob-line{ opacity:.9; }
   .ob-glass, .ob-ball::after, .ob::before{ transition:opacity 1.4s ease .1s; }
   .ob-ball{ transition:box-shadow 1.4s ease .1s; }
   .ob-ring{ transition:opacity 1.4s ease .45s; }
   .ob-face{ transition:filter 1.2s ease .2s; }
-  .ob-shadow{ transition:filter 1.4s ease; }
+  .ob-shadow{ transition:filter 1.6s ease; }
   .ob.is-asleep .ob-jelly{ transform:scale(.97); }
-  .ob.is-asleep .ob-glass, .ob.is-asleep .ob-ball::after, .ob.is-asleep::before, .ob.is-asleep .ob-ring{ opacity:0; }
+  .ob-glass{ transition:opacity 1.4s ease .1s, filter 1.6s ease .1s; }
+  .ob.is-asleep .ob-glass{ opacity:.16; filter:grayscale(1); }
+  .ob.is-asleep .ob-ball::after, .ob.is-asleep::before, .ob.is-asleep .ob-ring{ opacity:0; }
   .ob.is-asleep .ob-ball{ box-shadow:0 0 0 transparent, 0 0 0 transparent, 0 0 0 transparent, 0 0 0 transparent; }
   .ob.is-asleep .ob-face{ filter:drop-shadow(0 0 2px rgba(255,255,255,.4)); }
-  [data-theme="light"] .ob.is-asleep .ob-face path{ fill:var(--ob-ring); }
-  .hg-orb:has(.ob.is-asleep) .ob-shadow{ filter:blur(9px) opacity(.35); }
+  [data-theme="light"] .ob.is-asleep .ob-face path{ fill:color-mix(in srgb, var(--fg) 62%, transparent); }
   .ob-hint{ position:absolute; left:0; right:0; bottom:26px; margin:0; text-align:center; font:500 11px/1.4 var(--mono); letter-spacing:.06em; color:var(--text-muted);
     transition:opacity .8s ease; pointer-events:none; }
   .hg-orb.is-awake .ob-hint{ opacity:0; }
@@ -139,7 +141,7 @@
   /* ---------- Custom cursor (from the live site), in the new look ---------- */
   @media (hover:hover){ *, *::before, *::after{ cursor:none !important; } }
   .cur-dot, .cur-ring{ position:fixed; top:0; left:0; pointer-events:none; border-radius:50%; transform:translate(-50%,-50%); opacity:0; will-change:left, top; }
-  .cur-dot{ z-index:9998; width:6px; height:6px; background:var(--holo); box-shadow:0 0 8px rgba(247,166,200,.6); transition:opacity .2s ease, transform .08s ease; }
+  .cur-dot{ z-index:9998; width:6px; height:6px; background:var(--holo); box-shadow:0 0 8px color-mix(in srgb, var(--holo-pink) 60%, transparent); transition:opacity .2s ease, transform .08s ease; }
   .cur-dot.is-click{ transform:translate(-50%,-50%) scale(.4); }
   .cur-dot.is-hidden{ opacity:0 !important; }
   /* over buttons the cursor steps aside so the button's own hover shows */
@@ -150,7 +152,7 @@
   .cur-ring span{ font:500 10px/1 var(--mono); letter-spacing:.08em; white-space:nowrap; opacity:0; transition:opacity .15s ease; user-select:none; }
   .cur-ring.is-hover{ width:72px; height:72px; background:var(--fg); border-color:var(--fg); }
   .cur-ring.is-hover span{ opacity:1; color:var(--bg); }
-  .cur-ring.is-cta{ width:80px; height:80px; background:var(--holo); border-color:transparent; box-shadow:0 0 24px rgba(247,166,200,.35); }
+  .cur-ring.is-cta{ width:80px; height:80px; background:var(--holo); border-color:transparent; box-shadow:0 0 24px color-mix(in srgb, var(--holo-pink) 35%, transparent); }
   .cur-ring.is-cta span{ opacity:1; color:#141414; }
   .cur-ring.is-orb{ width:46px; height:46px; background:transparent; border-color:var(--holo-sky); }
   .cur-ring.is-orb span{ opacity:1; color:var(--fg); position:absolute; top:calc(100% + 8px); }
@@ -304,21 +306,40 @@
   }
 
   /* ---------- Iridescent highlights: the holo gradient replaces orange ---------- */
+  /* the colour stops are registered so they can fade: the page starts in greys while the orb sleeps */
+  @property --holo-sky{ syntax:'<color>'; inherits:true; initial-value:#9fd4ff; }
+  @property --holo-peach{ syntax:'<color>'; inherits:true; initial-value:#ffc6a8; }
+  @property --holo-pink{ syntax:'<color>'; inherits:true; initial-value:#f7a6c8; }
+  @property --ink-1{ syntax:'<color>'; inherits:true; initial-value:#b4ddff; }
+  @property --ink-2{ syntax:'<color>'; inherits:true; initial-value:#ffd2b8; }
+  @property --ink-3{ syntax:'<color>'; inherits:true; initial-value:#f9b6d3; }
   :root{
+    --ink-1:#b4ddff; --ink-2:#ffd2b8; --ink-3:#f9b6d3;
     --holo: linear-gradient(110deg, var(--holo-sky), var(--holo-peach) 45%, var(--holo-pink) 78%, var(--holo-sky));
-    --holo-ink: linear-gradient(100deg, #b4ddff, #ffd2b8 48%, #f9b6d3);
+    --holo-ink: linear-gradient(100deg, var(--ink-1), var(--ink-2) 48%, var(--ink-3));
     --signal: var(--holo-sky);
     --on-signal: #141414;
-    --signal-glow: rgba(159,212,255,.22);
-    --glow-signal: 0 0 0 1px rgba(159,212,255,.5), 0 0 28px rgba(247,166,200,.22);
+    --signal-glow: color-mix(in srgb, var(--holo-sky) 22%, transparent);
+    --glow-signal: 0 0 0 1px color-mix(in srgb, var(--holo-sky) 50%, transparent), 0 0 28px color-mix(in srgb, var(--holo-pink) 22%, transparent);
   }
   [data-theme="light"]{
-    --holo-ink: linear-gradient(100deg, #2c74b8, #c25a2c 50%, #b03f78);
-    --signal: #2c74b8;
+    --ink-1:#2c74b8; --ink-2:#c25a2c; --ink-3:#b03f78;
+    --holo-ink: linear-gradient(100deg, var(--ink-1), var(--ink-2) 50%, var(--ink-3));
+    --signal: var(--ink-1);
     --on-signal: #141414;
-    --signal-glow: rgba(44,116,184,.14);
-    --glow-signal: 0 0 0 1px rgba(44,116,184,.4), 0 0 24px rgba(247,166,200,.35);
+    --signal-glow: color-mix(in srgb, var(--ink-1) 14%, transparent);
+    --glow-signal: 0 0 0 1px color-mix(in srgb, var(--ink-1) 40%, transparent), 0 0 24px color-mix(in srgb, var(--holo-pink) 35%, transparent);
   }
+  /* asleep: every highlight is white-to-grey (dark) or black-to-grey (light), and photos are black and white */
+  html.site-asleep{ --holo-sky:#ffffff; --holo-peach:#8a8a8a; --holo-pink:#cfcfcf; --ink-1:#ffffff; --ink-2:#a3a3a3; --ink-3:#6c6c6c; }
+  html.site-asleep[data-theme="light"]{ --holo-sky:#e4e4e4; --holo-peach:#9c9c9c; --holo-pink:#cbcbcb; --ink-1:#141414; --ink-2:#575757; --ink-3:#8c8c8c; }
+  html.site-asleep .entry-visual img, html.site-asleep .tool-tile, html.site-asleep .nav-mark .dot{ filter:grayscale(1); }
+  html.site-asleep .ds-footer::before{ opacity:0; filter:grayscale(1); }
+  html.site-asleep .hg-orb .ob-shadow{ filter:grayscale(1) blur(9px) opacity(.35); }
+  /* waking: colour flows back in */
+  html.site-waking{ transition:--holo-sky 2s ease, --holo-peach 2s ease .15s, --holo-pink 2s ease .3s, --ink-1 2s ease, --ink-2 2s ease .15s, --ink-3 2s ease .3s; }
+  html.site-waking .entry-visual img, html.site-waking .tool-tile, html.site-waking .nav-mark .dot{ transition:filter 2s ease .2s; }
+  html.site-waking .ds-footer::before{ transition:opacity 2s ease .3s, filter 2s ease .3s; }
   .holo-text, .hg-main .hero-title .hl, .hero-eyebrow, .entry-index, .entry-result .num, .stat-row .num{
     background-image:var(--holo-ink); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
   }
@@ -331,8 +352,8 @@
   .stat-row a.src:hover, .entry-readlink:hover, .theme-toggle:hover{ color:var(--fg); }
   .tool-tile:hover, .stat-row > div:hover, .entry-readlink:hover, .theme-toggle:hover{ border-color:var(--holo-pink); }
   ::selection{ background:var(--holo-pink); color:#141414; }
-  .footer-head .accent{ background-image:linear-gradient(100deg, #b4ddff, #ffd2b8 48%, #f9b6d3); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
-  .footer-back:hover{ color:#ffd2b8; border-color:#f9b6d3; }
+  .footer-head .accent{ background-image:var(--holo-ink); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
+  .footer-back:hover{ color:var(--ink-2); border-color:var(--ink-3); }
 </style>
 </head>
 <body>
@@ -614,7 +635,7 @@
   // Custom cursor: a gradient dot, a ring that lags behind and grows over links with a label
   if(matchMedia('(hover:hover)').matches){
     const dot=document.querySelector('.cur-dot'), ring=document.querySelector('.cur-ring'), label=ring.querySelector('span');
-    const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, trailCols=['#9fd4ff','#ffc6a8','#f7a6c8'];
+    const calm=matchMedia('(prefers-reduced-motion: reduce)').matches, trailCols=['var(--holo-sky)','var(--holo-peach)','var(--holo-pink)'];
     let mx=0,my=0,rx=0,ry=0,raf=0,tx=0,ty=0,tc=0;
     const loop=()=>{ rx+=(mx-rx)*.16; ry+=(my-ry)*.16; ring.style.left=rx+'px'; ring.style.top=ry+'px';
       raf=Math.abs(mx-rx)+Math.abs(my-ry)>.2?requestAnimationFrame(loop):0; };
@@ -724,9 +745,9 @@
       // blink: a quick close and open
       const bt=now-blinkAt, bl=bt<0||bt>150?1:Math.max(0,Math.abs(bt-75)/75);
       // how open the eyes are and the curve of the closed eye (+ sleepy, - happy)
-      let open=0, kc=3, pop=1;
+      let open=0, kc=2.2, pop=1, sf=1;                                     // sf: how 'small and sleepy' the closed eye is
       if(awake){ const e=Math.min(1,Math.max(0,(s-.35)/.75));             // eyes open slowly and evenly
-        open=calm?Math.min(1,s/.3):e*e*(3-2*e); kc=s<1.2?3*(1-e)+.8*e:.8; }
+        open=calm?Math.min(1,s/.3):e*e*(3-2*e); kc=s<1.2?2.2*(1-e)+.8*e:.8; sf=calm?0:1-open; }
       const hs=(now-happyAt)/1000, happy=hs<0||hs>.95?0:hs<.22?hs/.22:hs<.6?1:1-(hs-.6)/.35;
       if(happy>0) kc=-3.4;
       const o=open*bl*(1-happy), off=kc>0?.035:-.01;
@@ -745,7 +766,7 @@
         const nx=Cx/rho, ny=Cy/rho, kap=2.6*rho*rho;
         let d='';
         PILL.forEach(([pu,pv],j)=>{
-          const cu=CL[j][0], cv=CL[j][1]-kc*cu*cu+kc*CLL*CLL*.5+off;
+          const cu=CL[j][0]*(1-.3*sf), cv=CL[j][1]*(1-.45*sf)-kc*cu*cu+kc*CLL*CLL*.5+off;
           const u0=(cu+(pu-cu)*o)*pop, v=(cv+(pv-cv)*o)*pop, u=u0*TC-v*TS, w=u0*TS+v*TC, r=Math.hypot(u,w)||1e-6, k=Math.sin(r)/r, cr=Math.cos(r);
           const x=c[0]*cr+(e1[0]*u+e2[0]*w)*k, y=c[1]*cr+(e1[1]*u+e2[1]*w)*k, z=c[2]*cr+(e1[2]*u+e2[2]*w)*k;
           let x1=x*cy_+z*sy_, z1=-x*sy_+z*cy_, y1=y*cp+z1*sp;
@@ -774,6 +795,8 @@
     const wake=()=>{
       if(awake){ poke(); return; }
       awake=true; wakeAt=performance.now(); ob.classList.remove('is-asleep'); stage.classList.add('is-awake');
+      const html=document.documentElement; html.classList.add('site-waking');
+      setTimeout(()=>html.classList.remove('site-asleep'),calm?0:250); setTimeout(()=>html.classList.remove('site-waking'),2800);
       ob.setAttribute('aria-label','Poke the orb'); setLabel('Poke');
       setTimeout(()=>{ blinkAt=performance.now(); },1900);
       go();
@@ -821,9 +844,9 @@
         ${conn}</svg>`;
     };
     const defs=`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
-      <linearGradient id="holo-side" x1="${cx-hx}" x2="${cx+hx}" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" stop-color="#9fd4ff"/><stop offset=".35" stop-color="#ffc6a8"/><stop offset=".65" stop-color="#f7a6c8"/><stop offset="1" stop-color="#9fd4ff"/></linearGradient>
-      <linearGradient id="holo-tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd4ff"/><stop offset=".5" stop-color="#ffc6a8"/><stop offset="1" stop-color="#f7a6c8"/></linearGradient>
-      <linearGradient id="holo-dot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#9fd4ff"/><stop offset="1" stop-color="#f7a6c8"/></linearGradient>
+      <linearGradient id="holo-side" x1="${cx-hx}" x2="${cx+hx}" y1="0" y2="0" gradientUnits="userSpaceOnUse"><stop offset="0" style="stop-color:var(--holo-sky)"/><stop offset=".35" style="stop-color:var(--holo-peach)"/><stop offset=".65" style="stop-color:var(--holo-pink)"/><stop offset="1" style="stop-color:var(--holo-sky)"/></linearGradient>
+      <linearGradient id="holo-tile" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--holo-sky)"/><stop offset=".5" style="stop-color:var(--holo-peach)"/><stop offset="1" style="stop-color:var(--holo-pink)"/></linearGradient>
+      <linearGradient id="holo-dot" x1="0" y1="0" x2="1" y2="1"><stop offset="0" style="stop-color:var(--holo-sky)"/><stop offset="1" style="stop-color:var(--holo-pink)"/></linearGradient>
     </defs></svg>`;
     const box=document.getElementById('stack');
     box.innerHTML=defs+steps.map((st,k)=>{
