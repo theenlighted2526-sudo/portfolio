@@ -272,11 +272,16 @@
   .cells > .work-card:hover, .cells > .feature-card:hover{ background:var(--wash) !important; }
   /* selected work: the card under the cursor drops to the hero's near-black */
   .cells > .work-card:hover{ background:var(--hero-bg) !important; }
-  /* ...and its result numbers light up with a soft iridescent glow */
-  .work-card .entry-result .num{ transition:filter .35s ease; }
-  .work-card:hover .entry-result .num{ filter:brightness(1.15) drop-shadow(0 0 6px color-mix(in srgb, var(--holo-pink) 60%, transparent)) drop-shadow(0 0 18px color-mix(in srgb, var(--holo-sky) 45%, transparent)); }
-  [data-theme="light"] .work-card:hover .entry-result .num{ filter:drop-shadow(0 0 6px color-mix(in srgb, var(--ink-3) 50%, transparent)) drop-shadow(0 0 18px color-mix(in srgb, var(--ink-1) 38%, transparent)); }
-  @media (prefers-reduced-motion: reduce){ .work-card .entry-result .num{ transition:none; } }
+  /* ...and its result numbers light up: a blurred copy of each number sits behind it and only its opacity
+     changes, so the glow fades in smoothly instead of re-drawing a shadow every frame */
+  .work-card .entry-result .num{ position:relative; isolation:isolate; }
+  .work-card .entry-result .num::before{ content:attr(data-n); position:absolute; inset:0; z-index:-1; pointer-events:none;
+    background-image:var(--holo); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent;
+    filter:blur(9px); opacity:0; transform:scale(1.02); transition:opacity .6s cubic-bezier(.22,.61,.36,1); will-change:opacity; }
+  .work-card:hover .entry-result .num::before{ opacity:1; }
+  [data-theme="light"] .work-card .entry-result .num::before{ background-image:var(--holo-ink); filter:blur(8px); }
+  [data-theme="light"] .work-card:hover .entry-result .num::before{ opacity:.55; }
+  @media (prefers-reduced-motion: reduce){ .work-card .entry-result .num::before{ transition:none; } }
   .cells > .stat-row-cell, .stat-row.cells > div{ padding:36px 40px; }
   .tool-grid.cells > .tool-tile{ padding:26px 12px; }
   .tool-grid.cells > .tool-tile:hover{ background:var(--wash) !important; }
@@ -450,8 +455,8 @@
           <h3 class="entry-heading"><a href="mycourses.html">MyCourses: a calmer course dashboard with an AI assistant that shows what’s due</a></h3>
           <p class="entry-description">Deadlines and submission status were buried behind clutter. I redesigned the dashboard around a clearer hierarchy and added an assistant that surfaces what’s due, submitted and needs action.</p>
           <div class="entry-result">
-            <div><div class="num">1.75×</div><div class="lbl">faster submission</div></div>
-            <div><div class="num">91%</div><div class="lbl">clearer status</div></div>
+            <div><div class="num" data-n="1.75×">1.75×</div><div class="lbl">faster submission</div></div>
+            <div><div class="num" data-n="91%">91%</div><div class="lbl">clearer status</div></div>
           </div>
           <div class="entry-links"><a href="mycourses.html" class="entry-readlink">Read the case study →</a></div>
         </div>
@@ -463,8 +468,8 @@
         <h3 class="entry-heading"><a href="underscore.html">Underscore: background music that follows the scene you’re reading</a></h3>
         <p class="entry-description">Pick your book and chapter, and the soundtrack changes with each scene while you read on paper or Kindle.</p>
         <div class="entry-result">
-          <div><div class="num">4 days</div><div class="lbl">idea to prototype</div></div>
-          <div><div class="num">9</div><div class="lbl">screens designed</div></div>
+          <div><div class="num" data-n="4 days">4 days</div><div class="lbl">idea to prototype</div></div>
+          <div><div class="num" data-n="9">9</div><div class="lbl">screens designed</div></div>
         </div>
         <div class="entry-links">
           <a href="underscore.html" class="entry-readlink">Read the case study →</a>
@@ -478,8 +483,8 @@
         <h3 class="entry-heading"><a href="tigertrack.html">Tiger Track: making on-campus spending easy to follow</a></h3>
         <p class="entry-description">RIT students couldn’t see where their money went. Real-time balances, clear transactions and low-balance alerts fixed that.</p>
         <div class="entry-result">
-          <div><div class="num">30%</div><div class="lbl">adoption in 3 months</div></div>
-          <div><div class="num">60%</div><div class="lbl">faster expense tracking</div></div>
+          <div><div class="num" data-n="30%">30%</div><div class="lbl">adoption in 3 months</div></div>
+          <div><div class="num" data-n="60%">60%</div><div class="lbl">faster expense tracking</div></div>
         </div>
         <div class="entry-links"><a href="tigertrack.html" class="entry-readlink">Read the case study →</a></div>
       </article>
