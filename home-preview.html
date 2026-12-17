@@ -44,7 +44,10 @@
   .hg-main .hero-title .hl{ color:var(--signal); }
 
   /* ---------- Hero as a live design canvas ---------- */
-  .hg-main{ position:relative; overflow:hidden; isolation:isolate; background:color-mix(in srgb, var(--bg) 88%, transparent); }
+  /* the hero sits a step darker than the rest of the page */
+  :root{ --hero-bg:color-mix(in srgb, #0a0a0a 95%, transparent); }
+  [data-theme="light"]{ --hero-bg:color-mix(in srgb, #e8e7e3 95%, transparent); }
+  .hg-main{ position:relative; overflow:hidden; isolation:isolate; background:var(--hero-bg); }
   .hg-main > :not(.hc){ position:relative; z-index:2; }
   .hc{ position:absolute; pointer-events:none; }
   .hg-main .hl{ white-space:nowrap; }
@@ -61,7 +64,7 @@
   :root{ --ob-in1:#55556a; --ob-in2:#33333d; --ob-ring:#ffffff; --ob-ring-glow:rgba(255,255,255,.75); }
   [data-theme="light"]{ --ob-in1:#a9acbf; --ob-in2:#8d90a5; --ob-ring:#7d8296; --ob-ring-glow:rgba(159,212,255,.6); }
   .hg-orb{ position:relative; min-height:520px; overflow:hidden; --d:clamp(170px, 17vw, 240px);
-    background:color-mix(in srgb, var(--bg) 88%, transparent); }
+    background:var(--hero-bg); }
   .ob{ position:absolute; left:50%; top:47%; width:var(--d); height:var(--d); margin:calc(var(--d) / -2) 0 0 calc(var(--d) / -2); animation:obFloat 4.8s ease-in-out infinite; }
   @keyframes obFloat{ 0%,100%{ transform:translateY(4px); } 50%{ transform:translateY(-12px); } }
   /* glass: frost whatever is behind (the back of the ring), then paint the shading on top */
