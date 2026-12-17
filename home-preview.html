@@ -803,6 +803,9 @@
     };
     ob.addEventListener('click',wake);
     ob.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); wake(); } });
+    // scrolling past the hero wakes it too, so nobody reads the whole site in grey
+    new IntersectionObserver(es=>{ const e=es[0];
+      if(!awake && e.intersectionRatio<.4 && e.boundingClientRect.top<0) wake(); },{threshold:[0,.4]}).observe(stage);
     go();
   }
 
