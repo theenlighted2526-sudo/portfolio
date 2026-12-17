@@ -906,9 +906,11 @@
       let holo='';
       for(let d=T; d>0; d-=1.5) holo+=`<g transform="translate(0 ${d})"><g transform="${iso}">${rect(0,'','fill="url(#holo-side)"')}</g></g>`;
       const vents=[0,1,2,3,4,5,6,7,8].map(v=>{const x=cx-hx+18+v*5, y=cy+ (x-(cx-hx))*hy/hx; return `<line x1="${x}" y1="${y+8}" x2="${x}" y2="${y+T-6}" stroke="var(--line-strong)" stroke-width="1.2"/>`}).join('');
+      // where the slab's rounded side actually is (the corner radius pulls it in from the sharp corner), so the port sits flush on it
+      const R0=22, ex=(S/2-R0)*.866*2+R0*.866*Math.SQRT2, my=cy+T/2;
       const conn=left
-        ? `<g class="conn"><line x1="0" y1="${cy+T/2}" x2="${cx-hx-12}" y2="${cy+T/2}"/><rect x="${cx-hx-12}" y="${cy+T/2-4}" width="8" height="8" fill="url(#holo-dot)" stroke="var(--fg)" stroke-opacity=".5"/></g>`
-        : `<g class="conn"><line x1="${cx+hx+12}" y1="${cy+T/2}" x2="${W}" y2="${cy+T/2}"/><rect x="${cx+hx+4}" y="${cy+T/2-4}" width="8" height="8" fill="url(#holo-dot)" stroke="var(--fg)" stroke-opacity=".5"/></g>`;
+        ? `<g class="conn"><line x1="0" y1="${my}" x2="${cx-ex-8}" y2="${my}"/><rect x="${cx-ex-8}" y="${my-4}" width="8" height="8" fill="url(#holo-dot)" stroke="var(--fg)" stroke-opacity=".5"/></g>`
+        : `<g class="conn"><line x1="${cx+ex+8}" y1="${my}" x2="${W}" y2="${my}"/><rect x="${cx+ex}" y="${my-4}" width="8" height="8" fill="url(#holo-dot)" stroke="var(--fg)" stroke-opacity=".5"/></g>`;
       const dots=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>`<circle class="dotc" cx="${a*(S/2-14)}" cy="${b*(S/2-14)}" r="3"/>`).join('');
       return `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">
         ${guides}<g class="slab">${sides}<g class="holo">${holo}</g>
