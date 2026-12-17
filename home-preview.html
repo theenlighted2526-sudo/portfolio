@@ -96,17 +96,6 @@
   .cur-trail{ position:fixed; z-index:9997; width:4px; height:4px; border-radius:50%; pointer-events:none; transform:translate(-50%,-50%); animation:curTrail .5s ease forwards; }
   @keyframes curTrail{ from{ opacity:.55; transform:translate(-50%,-50%) scale(1); } to{ opacity:0; transform:translate(-50%,-50%) scale(.2); } }
   @media (hover:none){ .cur-dot, .cur-ring{ display:none; } }
-  /* big soft white orb that drifts after the cursor and lights the page under it */
-  .cur-orb{ position:fixed; top:0; left:0; z-index:9996; width:560px; height:560px; margin:-280px 0 0 -280px; border-radius:50%;
-    pointer-events:none; opacity:0; transition:opacity .5s ease; will-change:transform; mix-blend-mode:screen;
-    background:radial-gradient(circle, rgba(255,255,255,.22) 0, rgba(255,255,255,.12) 16%, rgba(236,240,255,.05) 38%, rgba(255,255,255,0) 68%); }
-  .cur-orb::after{ content:''; position:absolute; inset:41%; border-radius:50%; background:#fff; opacity:.38; filter:blur(20px); }
-  /* on a light page white can't glow, so it tints instead and text stays dark */
-  [data-theme="light"] .cur-orb{ mix-blend-mode:multiply;
-    background:radial-gradient(circle, rgba(159,212,255,.42) 0, rgba(196,186,240,.26) 22%, rgba(247,166,200,.12) 42%, rgba(255,255,255,0) 68%); }
-  [data-theme="light"] .cur-orb::after{ display:none; }
-  .cur-orb.on{ opacity:1; }
-  @media (hover:none){ .cur-orb{ display:none; } }
   .hero-lead{ margin-top:24px; max-width:56ch; font-size:18px; line-height:1.6; color:var(--text-body); }
   .hero-lead strong{ color:var(--fg); font-weight:500; }
   .hero-actions{ margin-top:36px; display:flex; flex-wrap:wrap; gap:12px; }
@@ -287,7 +276,7 @@
 <div class="rl rl-v" aria-hidden="true"><canvas></canvas></div>
 <div class="rl-x" aria-hidden="true"></div><div class="rl-y" aria-hidden="true"></div>
 <div class="rl-b rl-bx" aria-hidden="true"></div><div class="rl-b rl-by" aria-hidden="true"></div>
-<div class="cur-orb" aria-hidden="true"></div><div class="cur-dot" aria-hidden="true"></div><div class="cur-ring" aria-hidden="true"><span></span></div>
+<div class="cur-dot" aria-hidden="true"></div><div class="cur-ring" aria-hidden="true"><span></span></div>
 
 <nav class="ds-nav"><div class="wrap">
   <div class="nav-mark"><span class="dot"></span> Tanmay P.</div>
@@ -561,12 +550,7 @@
     },{passive:true});
     document.addEventListener('mousedown',()=>dot.classList.add('is-click'));
     document.addEventListener('mouseup',()=>dot.classList.remove('is-click'));
-    document.documentElement.addEventListener('mouseleave',()=>{ dot.style.opacity=ring.style.opacity='0'; orb.classList.remove('on'); });
-    // the orb drifts behind with a softer ease than the ring
-    const orb=document.querySelector('.cur-orb'); let ox=-999,oy=-999,oraf=0;
-    const drift=()=>{ ox+=(mx-ox)*(calm?1:.07); oy+=(my-oy)*(calm?1:.07); orb.style.transform=`translate3d(${ox}px,${oy}px,0)`;
-      oraf=Math.abs(mx-ox)+Math.abs(my-oy)>.3?requestAnimationFrame(drift):0; };
-    document.addEventListener('mousemove',()=>{ if(ox===-999){ ox=mx; oy=my; } orb.classList.add('on'); if(!oraf) oraf=requestAnimationFrame(drift); },{passive:true});
+    document.documentElement.addEventListener('mouseleave',()=>{ dot.style.opacity=ring.style.opacity='0'; });
     // first match wins, so the most specific rules come first
     const rules=[
       ['.btn, button, .theme-toggle','is-gone',''],
