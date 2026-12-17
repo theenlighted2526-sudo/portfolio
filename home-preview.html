@@ -413,6 +413,13 @@
   ::selection{ background:var(--holo-pink); color:#141414; }
   .footer-head .accent{ background-image:var(--holo-ink); -webkit-background-clip:text; background-clip:text; color:transparent; -webkit-text-fill-color:transparent; }
   .footer-back:hover{ color:var(--ink-2); border-color:var(--ink-3); }
+  /* the ring the moons draw around "something" when they reach the footer */
+  .footer-head .accent{ position:relative; }
+  .build-ring{ position:absolute; left:-22px; top:6%; width:calc(100% + 44px); height:96%; overflow:visible; pointer-events:none; }
+  .build-ring ellipse{ fill:none; stroke:url(#buildGrad); stroke-width:1.5; transform-box:fill-box; transform-origin:center; transform:rotate(-8deg);
+    stroke-dasharray:1; stroke-dashoffset:1; opacity:.8; transition:stroke-dashoffset .7s ease; }
+  .build-ring.on ellipse{ stroke-dashoffset:0; transition:stroke-dashoffset 1.6s cubic-bezier(.65,0,.35,1); }
+  .build-ring stop:nth-child(1){ stop-color:var(--holo-sky); } .build-ring stop:nth-child(2){ stop-color:var(--holo-peach); } .build-ring stop:nth-child(3){ stop-color:var(--holo-pink); }
 </style>
 </head>
 <body>
@@ -888,13 +895,17 @@
     new IntersectionObserver(es=>{ const e=es[0];
       if(!awake && e.intersectionRatio<.4 && e.boundingClientRect.top<0) wake(); },{threshold:[0,.4]}).observe(stage);
     // Moons: once the hero is mostly scrolled away, the ring's three lights leave the orb one after another, glide
-    // along soft curves to the cursor and circle it on a small tilted ellipse like the ring's. Back at the hero they
-    // glide home in order, each landing exactly on its spot on the ring before the next arrives.
+    // along soft curves to the cursor and circle it on a small tilted ellipse like the ring's. At the footer they
+    // leave the cursor for "something" in "Let's build something together", draw a ring around the word as they
+    // land and circle it. Back at the hero they glide home in order, each landing on its spot on the orb's ring.
     if(!calm && matchMedia('(hover:hover) and (pointer:fine)').matches){
-      const curRing=document.querySelector('.cur-ring');
+      const curRing=document.querySelector('.cur-ring'), word=document.querySelector('.footer-head .accent');
+      let build=null;
+      if(word){ word.insertAdjacentHTML('beforeend','<svg class="build-ring" aria-hidden="true"><defs><linearGradient id="buildGrad" x1="0" x2="1"><stop offset="0"/><stop offset=".5"/><stop offset="1"/></linearGradient></defs><ellipse cx="50%" cy="50%" rx="50%" ry="50%" pathLength="1"/></svg>');
+        build=word.querySelector('.build-ring'); }
       const moons=dots.map((d,i)=>{ const el=document.createElement('i'); el.className='moon'; el.setAttribute('aria-hidden','true');
         el.style.setProperty('--s',(+d.getAttribute('r')*1.9).toFixed(1)+'px'); document.body.appendChild(el);
-        return {d,el,i,st:'ring',t0:0,x:0,y:0,x0:0,y0:0,sc:1,op:1,s0:1,o0:1,ph:[0,2.1,4.2][i],sp:[.9,.7,1.1][i]}; });
+        return {d,el,i,st:'ring',to:'home',t0:0,x:0,y:0,x0:0,y0:0,sc:1,op:1,s0:1,o0:1,ph:[0,2.1,4.2][i],sp:[.9,.7,1.1][i]}; });
       const FLY=1150, GAP=200;                                    // flight time, and the gap between one moon and the next
       let mode='home', mx=innerWidth*.7, my=innerHeight*.5, raf2=0, last=0, greet=false;
       addEventListener('pointermove',e=>{ mx=e.clientX; my=e.clientY; },{passive:true});
@@ -902,33 +913,43 @@
       const ease=u=>u<.5?4*u*u*u:1-Math.pow(-2*u+2,3)/2;          // slow start, slow finish
       const draw=m=>{ m.el.style.opacity=m.op.toFixed(2);
         m.el.style.transform=`translate(${m.x.toFixed(1)}px,${m.y.toFixed(1)}px) translate(-50%,-50%) scale(${m.sc.toFixed(2)})`; };
-      const launch=(m,st,now)=>{ m.st=st; m.t0=now; m.x0=m.x; m.y0=m.y; m.s0=m.sc; m.o0=m.op; };
+      const launch=(m,now)=>{ m.st='fly'; m.to=mode; m.t0=now; m.x0=m.x; m.y0=m.y; m.s0=m.sc; m.o0=m.op; };
       const tick=now=>{
         raf2=0; const t=now/1000, f=last?Math.min(3,(now-last)/16.7):1; last=now;
+        // the cursor orbit: small and flat, wider when the cursor ring is big
         const big=/is-(hover|cta|card)/.test(curRing.className), RX=big?60:30, RY=big?48:12, A=-12*Math.PI/180, ca=Math.cos(A), sa=Math.sin(A);
-        const orbit=m=>{ const a=t*m.sp+m.ph, ex=Math.cos(a)*RX, ey=Math.sin(a)*RY, dep=Math.sin(a)*.5+.5;
+        // the word orbit: the same ellipse the drawn ring follows, the three spaced evenly and turning together
+        let W=null;
+        if(build){ const r=build.getBoundingClientRect(), B=-8*Math.PI/180;
+          W={cx:r.left+r.width/2, cy:r.top+r.height/2, rx:r.width/2, ry:r.height/2, c:Math.cos(B), s:Math.sin(B)}; }
+        const target=m=>{
+          if(m.to==='home'){ const [x,y]=dotPos(m.d); return [x,y,1,1]; }
+          if(m.to==='foot' && W){ const a=t*.45+m.i*2.0944, ex=Math.cos(a)*W.rx, ey=Math.sin(a)*W.ry, dep=Math.sin(a)*.5+.5;
+            return [W.cx+ex*W.c-ey*W.s, W.cy+ex*W.s+ey*W.c, .8+.35*dep, .5+.5*dep]; }
+          const a=t*m.sp+m.ph, ex=Math.cos(a)*RX, ey=Math.sin(a)*RY, dep=Math.sin(a)*.5+.5;
           return [mx+ex*ca-ey*sa, my+ex*sa+ey*ca, .8+.3*dep, .65+.35*dep]; };
         let away=0, sx=0, sy=0;
         moons.forEach(m=>{
-          // waiting for its turn to leave: still on the ring
-          if(m.st==='wait'){ if(now<m.t0) return; [m.x,m.y]=dotPos(m.d); m.sc=1; m.op=1; launch(m,'out',now); m.el.style.display='block'; m.d.style.opacity='0'; }
-          // waiting for its turn to come home: keeps circling the cursor
-          if(m.st==='queue' && now>=m.t0) launch(m,'in',now);
+          // waiting for its turn to leave the orb
+          if(m.st==='wait'){ if(now<m.t0) return; [m.x,m.y]=dotPos(m.d); m.sc=1; m.op=1; launch(m,now); m.el.style.display='block'; m.d.style.opacity='0'; }
+          // waiting for its turn to set off somewhere new: keeps doing what it was doing until then
+          if(m.st==='queue' && now>=m.t0) launch(m,now);
           if(m.st==='ring') return;
-          const O=orbit(m);
-          if(m.st==='out'||m.st==='in'){
-            const u=Math.min(1,(now-m.t0)/FLY), e=ease(u), home=m.st==='in';
-            const [tx,ty]=home?dotPos(m.d):[O[0],O[1]];
-            const dx=tx-m.x0, dy=ty-m.y0, side=(m.i%2?1:-1)*.2;      // a gentle arc, alternating sides
-            const qx=(m.x0+tx)/2-dy*side, qy=(m.y0+ty)/2+dx*side;
-            m.x=(1-e)*(1-e)*m.x0+2*(1-e)*e*qx+e*e*tx; m.y=(1-e)*(1-e)*m.y0+2*(1-e)*e*qy+e*e*ty;
-            const s1=home?1:O[2], o1=home?1:O[3];
-            m.sc=m.s0+(s1-m.s0)*e+.3*Math.sin(Math.PI*e); m.op=m.o0+(o1-m.o0)*e;
+          const O=target(m);
+          if(m.st==='fly'){
+            const u=Math.min(1,(now-m.t0)/FLY), e=ease(u);
+            const dx=O[0]-m.x0, dy=O[1]-m.y0, side=(m.i%2?1:-1)*.2;    // a gentle arc, alternating sides
+            const qx=(m.x0+O[0])/2-dy*side, qy=(m.y0+O[1])/2+dx*side;
+            m.x=(1-e)*(1-e)*m.x0+2*(1-e)*e*qx+e*e*O[0]; m.y=(1-e)*(1-e)*m.y0+2*(1-e)*e*qy+e*e*O[1];
+            m.sc=m.s0+(O[2]-m.s0)*e+.3*Math.sin(Math.PI*e); m.op=m.o0+(O[3]-m.o0)*e;
             if(u>=1){
-              if(home){ m.st='ring'; m.el.style.display='none'; m.d.style.transition='none'; m.d.style.opacity='';
+              if(m.to==='home'){ m.st='ring'; m.el.style.display='none'; m.d.style.transition='none'; m.d.style.opacity='';
                 requestAnimationFrame(()=>{ m.d.style.transition=''; }); return; }
-              m.st='pet';
+              m.st='live';
+              if(m.to==='foot' && build) build.classList.add('on');   // the first to land starts drawing the ring
             }
+          } else if(m.to==='foot'){                                   // on the word's ring: stay exactly on it
+            m.x=O[0]; m.y=O[1]; m.sc=O[2]; m.op=O[3];
           } else {                                                    // circling the cursor: follow smoothly, no bounce
             const k=1-Math.pow(1-.14,f); m.x+=(O[0]-m.x)*k; m.y+=(O[1]-m.y)*k; m.sc+=(O[2]-m.sc)*k; m.op+=(O[3]-m.op)*k;
           }
@@ -939,22 +960,25 @@
         raf2=requestAnimationFrame(tick);
       };
       const run=()=>{ if(!raf2) raf2=requestAnimationFrame(tick); };
-      const leave=()=>{ if(mode==='pet') return; mode='pet'; const now=performance.now(); let n=0;
+      // send the moons somewhere new, one after another in order
+      const go=next=>{ if(mode===next) return; const prev=mode; mode=next; const now=performance.now(); let n=0;
+        if(prev==='foot' && build) build.classList.remove('on');      // the ring fades back as they leave it
+        if(next==='home') greet=true;
         moons.forEach(m=>{
-          if(m.st==='ring'){ m.st='wait'; m.t0=now+n++*GAP; }
-          else if(m.st==='in') launch(m,'out',now);                 // turned back mid-flight
-          else if(m.st==='queue') m.st='pet';
+          if(m.st==='ring'){ if(next!=='home'){ m.st='wait'; m.t0=now+n++*GAP; } }
+          else if(m.st==='wait'){ if(next==='home') m.st='ring'; }      // never left
+          else if(m.st==='fly') launch(m,now);                       // turned around mid-flight: changes course at once
+          else { m.st='queue'; m.t0=now+n++*GAP; }
         }); run(); };
-      const back=()=>{ if(mode==='home') return; mode='home'; greet=true; const now=performance.now(); let n=0;
-        moons.forEach(m=>{
-          if(m.st==='wait') m.st='ring';                             // never left
-          else if(m.st==='pet'||m.st==='out'){ m.st='queue'; m.t0=now+n++*GAP; }
-        }); run(); };
-      // they set off once the orb has mostly scrolled away, and come home when it's back in view
-      // (the gap between the two points keeps them from flickering at the edge)
+      // they leave the orb once it has mostly scrolled away and come home when it's back in view; while the footer's
+      // "something" sits well inside the screen they go to it (each pair of points is apart, so nothing flickers at an edge)
       let sq=0;
-      const check=()=>{ sq=0; if(!awake) return; const b=ball.getBoundingClientRect(), c=(b.top+b.bottom)/2;
-        if(c<innerHeight*.12) leave(); else if(c>innerHeight*.22) back(); };
+      const check=()=>{ sq=0; if(!awake) return; const b=ball.getBoundingClientRect(), c=(b.top+b.bottom)/2, H=innerHeight;
+        let w=null; if(word){ const r=word.getBoundingClientRect(); w=(r.top+r.bottom)/2; }
+        if(c>H*.22) go('home');
+        else if(w!==null && w>H*.15 && w<H*.8) go('foot');
+        else if(mode==='foot' && w!==null && w>H*.05 && w<H*.9) return;
+        else if(c<H*.12) go('pet'); };
       addEventListener('scroll',()=>{ if(!sq) sq=requestAnimationFrame(check); },{passive:true});
       check();
     }
